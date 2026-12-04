@@ -1,9 +1,9 @@
 # AI Synthesis, Product Health & Insights Summary (Module 2)
 
 ## Responses
-- **Moment of misery / red flag #1 (e.g., “user gave up after 3 tries”):** Users have to go through multiple screens/taps to complete everyday basic actions.
-- **Moment of misery / red flag #2:** Status updates take a long time to reflect in the app across all parties, affecting basic functionality like route changes and dispatchers receiving updates.
-- **Moment of misery / red flag #3:** The app isn't functional in offline mode, forcing users to rely on alternative sources as a contingency in these scenarios.
+- **Moment of misery / red flag #1 (e.g., “user gave up after 3 tries”):** Mark Delivered takes three taps across three screens, and Start Route is buried under newer features. Drivers working at a doorstep give up and text their dispatcher instead.
+- **Moment of misery / red flag #2:** Route changes take 8-15 minutes to reach drivers, and driver updates take up to an hour to show on the dispatcher dashboard. Both sides stop trusting the app and coordinate on Text/WhatsApp.
+- **Moment of misery / red flag #3:** With no signal, the stop list doesn't load and the route is blank, which blocks rural routes entirely. Drivers screenshot their routes or carry paper manifests as a backup.
 - **Product Health & Insights Summary (Claude's output):** Executive Summary
 
 The product is in a precarious position. Customers value its admin reporting, but the daily driver experience is unreliable and slow, and that is now hurting adoption and putting renewals at risk. The most serious technical failures are crashes that lose route data, dispatch updates that arrive late, and an app that stops working without signal. Together they have taught frontline users not to trust the app, so many now rely on paper manifests, WhatsApp groups, and screenshots as their real system. Each release also adds features while the core actions drivers repeat dozens of times a day get slower to reach, so even when the app is stable it is losing the users it depends on.
@@ -40,7 +40,7 @@ Route optimization doesn’t reflect conditions on the ground. It ignores long-s
 
 Medium: Optimization ignores road closures and known access constraints, and drivers can’t save local overrides, so they have to correct the same errors every day.
 - **Did the AI catch the specific moment of misery / pain point you found in Step 1?:** Yes. AI did catch all the mistery/pain points I found in step 1
-- **Did it smooth over a critical frustration into a generic bullet point?:** Yes, I did feel that one of the critical pain points was generalized and given a lower priority than it deserves. Specifically, having to navigate multiple screens for basic, everyday functionalities - some of which are used as frequently as 30 times - feels like a significant gap. This was marked as medium priority, but I believe it should be classified as critical or high priority."
+- **Did it smooth over a critical frustration into a generic bullet point?:** Yes, I did feel that one of the critical pain points was generalized and given a lower priority than it deserves. Specifically, having to navigate multiple screens for basic, everyday functionalities - some of which are used as frequently as 30 times - feels like a significant gap. This was marked as medium priority, but I believe it should be classified as critical or high priority.
 - **Did the AI try to suggest features or a roadmap despite the constraints?:** No, the AI's response stayed within the given constraints and didn't include any feature or roadmap suggestions.
 - **Logic leak / hallucination #1 (e.g., “AI suggested a new search bar feature, roadmap leak”):** None
 - **Logic leak / hallucination #2:** None
