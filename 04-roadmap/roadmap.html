@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic Velocity · Now / Next / Later Roadmap</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --border: #d5d9e0;
+    --text: #1a1d23;
+    --muted: #4a5160;
+    --accent: #1d4ed8;
+    --focus: #1d4ed8;
+    --core-bg: #dbeafe;   --core-fg: #1e3a8a;
+    --adj-bg: #fef3c7;    --adj-fg: #78350f;
+    --exp-bg: #ede9fe;    --exp-fg: #4c1d95;
+    --q-bg: #eef0f3;      --q-fg: #2a2f38;
+    --now: #15803d; --next: #1d4ed8; --later: #6d28d9; --cut: #b91c1c;
+  }
+  [data-theme="dark"] {
+    --bg: #111317;
+    --surface: #1c1f26;
+    --border: #363b46;
+    --text: #e8eaef;
+    --muted: #b4bac6;
+    --accent: #93c5fd;
+    --focus: #93c5fd;
+    --core-bg: #1e3a5f;   --core-fg: #dbeafe;
+    --adj-bg: #4a3410;    --adj-fg: #fde68a;
+    --exp-bg: #3b2a66;    --exp-fg: #e9d5ff;
+    --q-bg: #2a2f39;      --q-fg: #e2e5eb;
+    --now: #4ade80; --next: #93c5fd; --later: #c4b5fd; --cut: #fca5a5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header, main { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  h2 { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+  h2 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sub { color: var(--muted); margin: 0; }
+  .anchors { margin: 16px 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display: grid; gap: 4px; }
+  .anchors b { color: var(--text); }
+  .anchors span { color: var(--muted); }
+  .mix { margin: 0 0 20px; padding: 12px 16px; border-left: 4px solid var(--now); background: var(--surface); border-radius: 6px; }
+  .mix strong { font-size: 1.05rem; }
+  .mix p { margin: 4px 0 0; color: var(--muted); }
+  .toggle {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer;
+  }
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .lanes { grid-template-columns: 1fr; } }
+  .lane { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .lane-note { color: var(--muted); margin: -6px 0 12px; font-size: .88rem; }
+  .card {
+    display: block; width: 100%; text-align: left; font: inherit; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 10px; cursor: pointer;
+  }
+  .card:hover { border-color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .id { font-weight: 700; color: var(--muted); font-size: .85rem; }
+  .title { font-weight: 600; margin: 2px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--q-bg); color: var(--q-fg); }
+  .chip.core { background: var(--core-bg); color: var(--core-fg); }
+  .chip.adj  { background: var(--adj-bg);  color: var(--adj-fg); }
+  .chip.exp  { background: var(--exp-bg);  color: var(--exp-fg); }
+  .caret { color: var(--muted); font-size: .8rem; }
+  .detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .9rem; }
+  .card[aria-expanded="true"] .detail { display: block; }
+  .detail dt { font-weight: 700; margin-top: 6px; }
+  .detail dd { margin: 0; color: var(--text); }
+  section.cut { margin: 24px 0 40px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: .85rem; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  footer { max-width: 1200px; margin: 0 auto 32px; padding: 0 20px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>RouteLogic Velocity · Now / Next / Later</h1>
+    <p class="sub">Fleet coordinator (dispatcher) · 2 eng + 1 designer + 1 CS lead · 4-week pilot, 3 accounts</p>
+  </div>
+  <button class="toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">◐ Dark mode</button>
+</header>
+
+<main>
+  <div class="anchors">
+    <div><b>Primary metric:</b> <span>Average compliance check completion time, 14.6 min → toward the 3-min benchmark (pilot target &lt; 7 min)</span></div>
+    <div><b>Guardrails:</b> <span>Compliance completion rate ≥ today; coordinator daily active usage does not decline</span></div>
+    <div><b>Moment of misery:</b> <span>Coordinators run their real coordination in a WhatsApp group instead of RouteLogic</span></div>
+  </div>
+
+  <div class="mix" id="mix"></div>
+
+  <div class="lanes">
+    <section class="lane" aria-labelledby="h-now">
+      <h2 id="h-now"><span class="dot" style="background:var(--now)"></span>Now</h2>
+      <p class="lane-note">This cycle: one major project v1 + one quick win</p>
+      <div id="lane-Now"></div>
+    </section>
+    <section class="lane" aria-labelledby="h-next">
+      <h2 id="h-next"><span class="dot" style="background:var(--next)"></span>Next</h2>
+      <p class="lane-note">Next 1–2 cycles, if the pilot meets the scale threshold</p>
+      <div id="lane-Next"></div>
+    </section>
+    <section class="lane" aria-labelledby="h-later">
+      <h2 id="h-later"><span class="dot" style="background:var(--later)"></span>Later</h2>
+      <p class="lane-note">Explore bets + Fill-Ins (distractions this quarter)</p>
+      <div id="lane-Later"></div>
+    </section>
+  </div>
+
+  <section class="cut" aria-labelledby="h-cut">
+    <h2 id="h-cut"><span class="dot" style="background:var(--cut)"></span>Cut List</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Feature</th><th>Value / Effort</th><th>Quadrant</th><th>Bucket</th><th>Reason</th></tr></thead>
+      <tbody id="cut-body"></tbody>
+    </table>
+  </section>
+</main>
+<footer>Source of truth: <code>04-roadmap/roadmap-prd-prototype.md</code> · Click any card to expand its rationale and metric link.</footer>
+
+<script>
+  const PRIMARY = "Primary: avg compliance check time (14.6 → < 7 min pilot, 3-min benchmark)";
+  const GUARD = "Guardrail: compliance completion rate & coordinator DAU";
+
+  const items = [
+    { id: "B1a", feature: "One-Click Compliance Checklist — v1 (pilot)", value: 5, effort: 3, quadrant: "Major Project", bucket: 70, lane: "Now",
+      rationale: "Goes straight at the 14.6-min compliance step; a v1 limited to the pilot's checks fits 2 eng in 4 weeks.",
+      metric: PRIMARY + " · " + GUARD,
+      ships: "A compliance form pre-filled from vehicle, driver and route data. Coordinators confirm with one click and edit only the exceptions. Covers the pilot accounts' daily pre-trip checks.",
+      done: "Live for every coordinator at the 3 pilot accounts by end of week 2. Weeks 3–4 measure against the 14.6-min baseline. Done = average time reported (target < 7 min) with completion rate and DAU at or above baseline." },
+    { id: "B6a", feature: "Driver Alert Notifications — compliance flags only", value: 4, effort: 2, quadrant: "Quick Win", bucket: 70, lane: "Now",
+      rationale: "Push the compliance flag to the driver in-app so coordinators stop chasing fixes over WhatsApp, which shortens the check.",
+      metric: PRIMARY + " · reduces the WhatsApp workaround",
+      ships: "When a check flags an issue, the driver gets a push alert in-app, and the coordinator sees sent / acknowledged / resolved inline on the checklist.",
+      done: "Shipped to the 3 pilot accounts by end of week 3. Done = most flagged checks acknowledged in-app, and those checks close faster than the 14.6-min baseline." },
+    { id: "B1", feature: "One-Click Compliance Checklist — full rollout", value: 5, effort: 4, quadrant: "Major Project", bucket: 70, lane: "Next",
+      rationale: "Scales the pilot result to all check types and accounts once completion time drops and completion rate holds.",
+      metric: PRIMARY,
+      scope: "Every check type, all accounts, and auto-fill rules that customers can set up." },
+    { id: "B6", feature: "Driver Alert Notifications — route changes", value: 4, effort: 3, quadrant: "Major Project", bucket: 70, lane: "Next",
+      rationale: "Removes the main reason the WhatsApp group exists (route changes taking 8–15 min to reach drivers).",
+      metric: GUARD + " (DAU) · M2 moment of misery",
+      scope: "Push route reassignments to drivers in seconds, using the B6a alert pipeline." },
+    { id: "B3", feature: "Shift Handoff Wizard", value: 4, effort: 3, quadrant: "Major Project", bucket: 70, lane: "Next",
+      rationale: "Only 31% finish handoff; saves ~6.8 min/day, but it is the next step in the funnel, not the primary metric.",
+      metric: "Secondary: handoff completion (31%) · 31 min/day lost to workarounds",
+      scope: "A guided handoff that brings forward open compliance flags and reassignments." },
+    { id: "B2", feature: "Smart Daily Report Auto-Fill", value: 4, effort: 4, quadrant: "Major Project", bucket: 10, lane: "Later",
+      rationale: "An unproven AI bet; it relies on clean compliance data, which B1 has to produce first.",
+      metric: "Downstream of primary: daily report completion",
+      outcome: "The coordinator reviews and submits the daily report in one click.",
+      source: "M3 workflow funnel (drop-off after compliance); backlog AI item" },
+    { id: "B4", feature: "Mobile-First Coordinator Dashboard", value: 4, effort: 5, quadrant: "Major Project", bucket: 20, lane: "Later",
+      rationale: "Moves the product to a new channel; too large for this team this quarter and does not touch compliance time directly.",
+      metric: GUARD + " (DAU) · WhatsApp workaround",
+      outcome: "Core dispatch, compliance and handoff in 2 taps from a phone, so WhatsApp is no longer faster.",
+      source: "M2 dispatcher research (WhatsApp as the real system)" },
+    { id: "B9", feature: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: 70, lane: "Later",
+      rationale: "Useful for regulators, but it runs after the check and does not shorten it.",
+      metric: "None directly (post-check reporting)",
+      outcome: "A regulator-ready PDF in one click, with no manual compilation.",
+      source: "Backlog request tied to regulatory audits (account compliance admins)" },
+    { id: "B5", feature: "Step Progress Indicator", value: 2, effort: 1, quadrant: "Fill-In", bucket: 70, lane: "Later",
+      rationale: "Cheap UI polish; it shows where you are but does not cut minutes from compliance.",
+      metric: "None directly",
+      outcome: "Coordinators always know which dispatch step they are on.",
+      source: "Backlog UX request; M3 funnel drop-offs between steps" },
+    { id: "B10", feature: "In-App Coordinator Training", value: 2, effort: 2, quadrant: "Fill-In", bucket: 70, lane: "Later",
+      rationale: "Helps new coordinators, but the pilot users are experienced; better to fix the flow than to teach the workaround.",
+      metric: "None directly (onboarding)",
+      outcome: "New coordinators get up to speed without CS hand-holding.",
+      source: "CS lead / onboarding feedback" },
+    { id: "B7", feature: "Contextual AI ETA Display", value: 2, effort: 3, quadrant: "Time Sinker", bucket: 10, lane: "Cut",
+      reason: "Only 11% adoption today, and predictive ETA does not touch compliance time or the WhatsApp workaround. More AI surface without proven demand." },
+    { id: "B8", feature: "Fleet Analytics Manager View", value: 2, effort: 4, quadrant: "Time Sinker", bucket: 20, lane: "Cut",
+      reason: "Built for managers, not our coordinator persona. Adds the kind of complexity 4 of 5 churning accounts complain about, and would take engineers off the pilot." }
+  ];
+
+  const BUCKET = { 70: ["70 Core", "core"], 20: ["20 Adjacent", "adj"], 10: ["10 Explore", "exp"] };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const chips = it => `
+    <span class="chip">Value ${it.value}</span>
+    <span class="chip">Effort ${it.effort}</span>
+    <span class="chip">${esc(it.quadrant)}</span>
+    <span class="chip ${BUCKET[it.bucket][1]}">${BUCKET[it.bucket][0]}</span>`;
+
+  function detail(it) {
+    let d = `<dt>Rationale</dt><dd>${esc(it.rationale)}</dd><dt>Metric link</dt><dd>${esc(it.metric)}</dd>`;
+    if (it.lane === "Now") d += `<dt>What ships</dt><dd>${esc(it.ships)}</dd><dt>When it is done</dt><dd>${esc(it.done)}</dd>`;
+    if (it.lane === "Next") d += `<dt>Scope</dt><dd>${esc(it.scope)}</dd>`;
+    if (it.lane === "Later") d += `<dt>Outcome</dt><dd>${esc(it.outcome)}</dd><dt>Request came from</dt><dd>${esc(it.source)}</dd>`;
+    return `<dl>${d}</dl>`;
+  }
+
+  ["Now", "Next", "Later"].forEach(lane => {
+    const el = document.getElementById("lane-" + lane);
+    items.filter(i => i.lane === lane).forEach(it => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "card";
+      b.setAttribute("aria-expanded", "false");
+      b.innerHTML = `
+        <div class="card-top"><span class="id">${it.id}</span><span class="caret" aria-hidden="true">▸ details</span></div>
+        <div class="title">${esc(it.feature)}</div>
+        <div class="chips">${chips(it)}</div>
+        <div class="detail">${detail(it)}</div>`;
+      b.addEventListener("click", () => {
+        const open = b.getAttribute("aria-expanded") === "true";
+        b.setAttribute("aria-expanded", String(!open));
+        b.querySelector(".caret").textContent = open ? "▸ details" : "▾ hide";
+      });
+      el.appendChild(b);
+    });
+  });
+
+  document.getElementById("cut-body").innerHTML = items.filter(i => i.lane === "Cut").map(it => `
+    <tr><td><b>${it.id}</b></td><td>${esc(it.feature)}</td><td>${it.value} / ${it.effort}</td>
+    <td>${esc(it.quadrant)}</td><td><span class="chip ${BUCKET[it.bucket][1]}">${BUCKET[it.bucket][0]}</span></td><td>${esc(it.reason)}</td></tr>`).join("");
+
+  // Now lane mix, computed from the data
+  const now = items.filter(i => i.lane === "Now");
+  const pct = b => Math.round(100 * now.filter(i => i.bucket === b).length / now.length);
+  document.getElementById("mix").innerHTML = `
+    <strong>Now lane mix (70 / 20 / 10): ${pct(70)} / ${pct(20)} / ${pct(10)}</strong>
+    <p>${now.map(i => i.id + " (" + BUCKET[i.bucket][0] + ")").join(" + ")}. Deliberately all Core: the 4-week pilot has one job, moving compliance time on the existing product.
+    The Adjacent (B4) and Explore (B2) bets wait in Later until the core fix is proven.</p>`;
+
+  // Theme toggle
+  const root = document.documentElement, btn = document.getElementById("themeToggle");
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "◑ Light mode" : "◐ Dark mode";
+    try { localStorage.setItem("roadmap-theme", t); } catch (e) {}
+  }
+  let saved = null;
+  try { saved = localStorage.getItem("roadmap-theme"); } catch (e) {}
+  setTheme(saved || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  btn.addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+</script>
+</body>
+</html>
