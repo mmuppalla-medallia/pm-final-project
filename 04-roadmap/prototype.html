@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic · One-Click Compliance Checklist (B1a prototype)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --border: #d5d9e0;
+    --text: #1a1d23; --muted: #4a5160;
+    --accent: #1d4ed8; --accent-fg: #ffffff;
+    --ok-bg: #dcfce7; --ok-fg: #14532d;
+    --warn-bg: #fef3c7; --warn-fg: #78350f;
+    --bad-bg: #fee2e2; --bad-fg: #7f1d1d;
+    --info-bg: #e0e7ff; --info-fg: #1e3a8a;
+    --disabled-bg: #e5e7eb; --disabled-fg: #374151;
+  }
+  [data-theme="dark"] {
+    --bg: #111317; --surface: #1c1f26; --border: #363b46;
+    --text: #e8eaef; --muted: #b4bac6;
+    --accent: #93c5fd; --accent-fg: #0b1220;
+    --ok-bg: #14361f; --ok-fg: #bbf7d0;
+    --warn-bg: #4a3410; --warn-fg: #fde68a;
+    --bad-bg: #4c1616; --bad-fg: #fecaca;
+    --info-bg: #1e2a52; --info-fg: #c7d2fe;
+    --disabled-bg: #2a2f39; --disabled-fg: #c9ced8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .brand { font-weight: 700; }
+  .brand span { color: var(--muted); font-weight: 400; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  button:disabled { background: var(--disabled-bg); color: var(--disabled-fg); border-color: var(--border); cursor: not-allowed; }
+  button.sel-pass { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-fg); font-weight: 600; }
+  button.sel-fail { background: var(--bad-bg); color: var(--bad-fg); border-color: var(--bad-fg); font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .chip { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad-fg); }
+  .chip.info { background: var(--info-bg); color: var(--info-fg); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .row:first-of-type { border-top: 0; }
+  .notice { background: var(--info-bg); color: var(--info-fg); border-radius: 8px; padding: 8px 12px; font-size: .88rem; }
+  .exc { border: 1px solid var(--border); border-left: 4px solid var(--warn-fg); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+  .exc.failed-last { border-left-color: var(--bad-fg); }
+  .exc .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  label { font-size: .88rem; font-weight: 600; display: block; margin-top: 8px; }
+  input[type=text] { font: inherit; width: 100%; max-width: 360px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--muted); background: var(--surface); color: var(--text); }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .item:first-child { border-top: 0; }
+  .src { font-size: .82rem; color: var(--muted); }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .big { font-size: 2rem; font-weight: 700; margin: 4px 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .stat b { font-size: 1.3rem; display: block; }
+  .sent { color: var(--ok-fg); background: var(--ok-bg); padding: 2px 8px; border-radius: 6px; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">RouteLogic <span>· Velocity pilot prototype (B1a)</span></div>
+    <button id="theme" type="button" aria-label="Toggle light and dark theme">◐ Dark mode</button>
+  </div>
+  <div id="app" aria-live="polite"></div>
+</div>
+
+<script>
+/* ---------- Mock data (no APIs, no login) ---------- */
+const COORDINATOR = "Sam R. (Fleet coordinator)";
+const TODAY = "Mon 7 Dec";
+const BASELINE_MIN = 14.6, BENCHMARK_MIN = 3, PILOT_TARGET_MIN = 7;
+const HINTS = { "Tyres": "e.g. Tread 5 mm, all tyres", "Odometer": "e.g. 52,310 km", "Brakes": "e.g. Pedal firm, no warning light", "Lights & indicators": "e.g. All working" };
+const STALENESS_RULE = null; // Pending legal/compliance sign-off. Intentionally not set.
+
+// status: "pass" = has source record and passed; "missing" = no source record; "failed-last" = failed at last inspection
+const VEHICLES = [
+  { id: "VAN-104", driver: "A. Okafor", route: "North Loop 3", items: [
+    { k: "Driver licence valid", v: "Valid to 14 Mar 2028", src: "Driver record", ts: "2 Dec, 09:15", status: "pass" },
+    { k: "Vehicle registration", v: "Current to 30 Jun 2027", src: "Fleet registry", ts: "1 Nov, 11:02", status: "pass" },
+    { k: "Odometer", v: "48,212 km", src: "Telematics", ts: "6 Dec, 18:40", status: "pass" },
+    { k: "Tyres", v: "Pass", src: "Inspection log", ts: "6 Dec, 18:42", status: "pass" },
+    { k: "Brakes", v: "Pass", src: "Inspection log", ts: "6 Dec, 18:42", status: "pass" },
+    { k: "Lights & indicators", v: "Pass", src: "Inspection log", ts: "6 Dec, 18:42", status: "pass" },
+    { k: "Driver rest (hours of service)", v: "11 h off-duty", src: "Driver hours log", ts: "7 Dec, 05:30", status: "pass" }
+  ]},
+  { id: "TRK-221", driver: "M. Lindqvist", route: "Harbour Freight 1", items: [
+    { k: "Driver licence valid", v: "Valid to 2 Sep 2027", src: "Driver record", ts: "28 Nov, 14:20", status: "pass" },
+    { k: "Vehicle registration", v: "Current to 31 Jan 2027", src: "Fleet registry", ts: "1 Nov, 11:02", status: "pass" },
+    { k: "Odometer", v: "131,904 km", src: "Telematics", ts: "6 Dec, 19:05", status: "pass" },
+    { k: "Tyres", v: null, src: null, ts: null, status: "missing" },
+    { k: "Brakes", v: "Pass", src: "Inspection log", ts: "6 Dec, 19:08", status: "pass" },
+    { k: "Lights & indicators", v: "Fail: rear brake light out", src: "Inspection log", ts: "6 Dec, 19:08", status: "failed-last" },
+    { k: "Driver rest (hours of service)", v: "10.5 h off-duty", src: "Driver hours log", ts: "7 Dec, 05:10", status: "pass" }
+  ]},
+  { id: "VAN-117", driver: "J. Patel", route: "City Centre 2", items: [
+    { k: "Driver licence valid", v: "Valid to 19 May 2029", src: "Driver record", ts: "3 Dec, 08:00", status: "pass" },
+    { k: "Vehicle registration", v: "Current to 31 Mar 2027", src: "Fleet registry", ts: "1 Nov, 11:02", status: "pass" },
+    { k: "Odometer", v: null, src: null, ts: null, status: "missing" },
+    { k: "Tyres", v: "Pass", src: "Inspection log", ts: "6 Dec, 17:55", status: "pass" },
+    { k: "Brakes", v: "Pass", src: "Inspection log", ts: "6 Dec, 17:55", status: "pass" },
+    { k: "Lights & indicators", v: "Pass", src: "Inspection log", ts: "6 Dec, 17:55", status: "pass" },
+    { k: "Driver rest (hours of service)", v: "12 h off-duty", src: "Driver hours log", ts: "7 Dec, 05:45", status: "pass" }
+  ]}
+];
+
+/* ---------- useState-style store: one in-memory state object, re-render on change ---------- */
+let state = { screen: "list", vehicleIdx: null, check: null, results: {}, submitting: false, recordSeq: 5120 };
+function setState(patch) { state = { ...state, ...(typeof patch === "function" ? patch(state) : patch) }; render(); }
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nowLabel = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const fmt = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+function startCheck(idx) {
+  const v = VEHICLES[idx];
+  setState({
+    screen: "check", vehicleIdx: idx, submitting: false,
+    check: {
+      startedAt: Date.now(),
+      items: v.items.map((it, i) => ({
+        ...it, i,
+        exception: it.status !== "pass",   // FR2: missing / failed-last never auto-pass
+        confirmed: false,
+        decision: null, note: "", entered: "", notified: false, edited: false
+      }))
+    }
+  });
+}
+
+function updateItem(i, patch) {
+  setState(s => ({ check: { ...s.check, items: s.check.items.map(it => it.i === i ? { ...it, ...patch } : it) } }));
+}
+
+function isResolved(it) {
+  if (!it.exception) return it.confirmed;
+  if (it.status === "missing" && !it.entered.trim()) return false;
+  if (it.decision === "pass") return true;
+  if (it.decision === "fail") return it.note.trim().length > 0;
+  return false;
+}
+
+function submit() {
+  if (state.submitting) return;           // double-click guard
+  const c = state.check, v = VEHICLES[state.vehicleIdx];
+  const ms = Date.now() - c.startedAt;
+  const rec = {
+    id: "CMP-" + (state.recordSeq + 1), ms,
+    oneClick: c.items.filter(it => !it.exception && it.confirmed && !it.edited).length,
+    exceptions: c.items.filter(it => it.exception).length,
+    failures: c.items.filter(it => it.exception && it.decision === "fail").map(it => ({ k: it.k, note: it.note, notified: it.notified }))
+  };
+  state.submitting = true;
+  setState(s => ({ screen: "done", recordSeq: s.recordSeq + 1, results: { ...s.results, [v.id]: rec }, lastRecord: rec }));
+}
+
+/* ---------- Screens ---------- */
+function screenList() {
+  const due = VEHICLES.length, done = Object.keys(state.results).length;
+  return `
+    <h1>Today's pre-trip checks</h1>
+    <p class="muted">${TODAY} · ${esc(COORDINATOR)} · ${done} of ${due} done</p>
+    <div class="panel">
+      ${VEHICLES.map((v, i) => {
+        const r = state.results[v.id];
+        return `<div class="row">
+          <div><b>${v.id}</b> · ${esc(v.driver)}<div class="muted">${esc(v.route)}</div></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            ${r ? `<span class="chip ok">Done · ${fmt(r.ms)}</span>` : `<span class="chip info">Not started</span>`}
+            ${r ? "" : `<button class="primary" data-act="start" data-idx="${i}">Start check</button>`}
+          </div></div>`;
+      }).join("")}
+    </div>
+    <p class="notice">Staleness rule: <b>pending legal/compliance sign-off</b>. Pre-filled values show their source timestamp; no age-based exceptions are applied in this prototype.</p>`;
+}
+
+function screenCheck() {
+  const v = VEHICLES[state.vehicleIdx], c = state.check;
+  const exc = c.items.filter(it => it.exception);
+  const pre = c.items.filter(it => !it.exception);
+  const unresolvedExc = exc.filter(it => !isResolved(it)).length;
+  const unconfirmed = pre.filter(it => !it.confirmed).length;
+  const canSubmit = unresolvedExc === 0 && unconfirmed === 0;
+  let reason = [];
+  if (unresolvedExc) reason.push(`Resolve ${unresolvedExc} exception${unresolvedExc > 1 ? "s" : ""}`);
+  if (unconfirmed) reason.push(`confirm ${unconfirmed} pre-filled item${unconfirmed > 1 ? "s" : ""}`);
+
+  return `
+    <h1>${v.id} · Pre-trip compliance check</h1>
+    <p class="muted">Driver ${esc(v.driver)} · ${esc(v.route)} · Elapsed <span class="timer" id="timer">0:00</span> <span class="muted">(benchmark ${BENCHMARK_MIN}:00 · today's avg ${BASELINE_MIN} min)</span></p>
+
+    <div class="panel">
+      <h2>Exceptions (${exc.length}) ${exc.length ? `<span class="chip warn">${unresolvedExc} to resolve</span>` : `<span class="chip ok">None</span>`}</h2>
+      ${exc.length ? exc.map(excCard).join("") : `<p class="muted">Every item has a record in RouteLogic and passed its last inspection.</p>`}
+    </div>
+
+    <div class="panel">
+      <h2>Pre-filled from RouteLogic (${pre.length})</h2>
+      ${pre.map(it => `
+        <div class="item">
+          <div><b>${esc(it.k)}</b>: ${esc(it.v)}
+            <div class="src">${it.edited ? `Edited by coordinator · ${esc(it.ts)}` : `From ${esc(it.src)} · ${esc(it.ts)}`}</div></div>
+          <div>${it.confirmed ? `<span class="chip ok">Confirmed</span>` : `<span class="chip info">Pass · not confirmed</span>`}
+            <button data-act="edit" data-i="${it.i}" aria-label="Edit ${esc(it.k)}">Edit</button></div>
+        </div>`).join("")}
+    </div>
+
+    <div class="actions">
+      <button class="primary" data-act="confirmAll" ${unconfirmed ? "" : "disabled"}>Confirm all passing (${unconfirmed})</button>
+      <button class="primary" data-act="submit" ${canSubmit ? "" : "disabled"}>Submit check</button>
+      <span class="muted">${canSubmit ? "Ready to submit." : reason.join(" and ") + " to submit."}</span>
+      <button data-act="back" style="margin-left:auto">Cancel</button>
+    </div>`;
+}
+
+function excCard(it) {
+  const why = it.status === "missing" ? `<span class="chip warn">No data in RouteLogic</span>` : `<span class="chip bad">Failed at last inspection</span>`;
+  return `
+    <div class="exc ${it.status}">
+      <div><b>${esc(it.k)}</b> ${why} ${isResolved(it) ? `<span class="chip ok">Resolved</span>` : ""}</div>
+      ${it.status === "failed-last" ? `<div class="src">Last result: ${esc(it.v)} · From ${esc(it.src)} · ${esc(it.ts)}</div>` : `<div class="src">No source record. Enter what you observed. RouteLogic will not guess.</div>`}
+      ${it.status === "missing" ? `<label for="val-${it.i}">Observed value</label><input type="text" id="val-${it.i}" data-field="entered" data-i="${it.i}" value="${esc(it.entered)}" placeholder="${esc(HINTS[it.k] || "Enter observed value")}">` : ""}
+      <div class="btns" role="group" aria-label="Result for ${esc(it.k)}">
+        <button class="${it.decision === "pass" ? "sel-pass" : ""}" data-act="decide" data-i="${it.i}" data-d="pass" aria-pressed="${it.decision === "pass"}">Pass</button>
+        <button class="${it.decision === "fail" ? "sel-fail" : ""}" data-act="decide" data-i="${it.i}" data-d="fail" aria-pressed="${it.decision === "fail"}">Fail</button>
+      </div>
+      ${it.decision === "fail" ? `
+        <label for="note-${it.i}">Failure note (required)</label>
+        <input type="text" id="note-${it.i}" data-field="note" data-i="${it.i}" value="${esc(it.note)}" placeholder="What's wrong and what happens next">
+        <div class="btns">${it.notified ? `<span class="sent">✓ Driver notified in RouteLogic · ${esc(it.notifiedAt)}</span>` :
+          `<button data-act="notify" data-i="${it.i}">Notify driver</button>`}</div>` : ""}
+    </div>`;
+}
+
+function screenDone() {
+  const v = VEHICLES[state.vehicleIdx], r = state.lastRecord;
+  const mins = r.ms / 60000;
+  const nextIdx = VEHICLES.findIndex(x => !state.results[x.id]);
+  const pctFaster = Math.max(0, Math.round((1 - mins / BASELINE_MIN) * 100));
+  return `
+    <h1>Check submitted ✓</h1>
+    <p class="muted">${v.id} · ${esc(v.driver)} · Compliance record <b>${r.id}</b> saved (same record type as today)</p>
+    <div class="panel">
+      <div class="muted">Time taken</div>
+      <div class="big">${fmt(r.ms)}</div>
+      <p class="muted">${pctFaster}% faster than today's ${BASELINE_MIN}-min average · ${mins <= BENCHMARK_MIN ? "within" : "over"} the ${BENCHMARK_MIN}-min benchmark · pilot target &lt; ${PILOT_TARGET_MIN} min</p>
+      <div class="stats">
+        <div class="stat"><b>${r.oneClick}</b>confirmed in one click</div>
+        <div class="stat"><b>${r.exceptions}</b>exceptions resolved</div>
+        <div class="stat"><b>${r.failures.length}</b>failures recorded</div>
+      </div>
+    </div>
+    ${r.failures.length ? `<div class="panel"><h2>Recorded failures</h2>${r.failures.map(f =>
+      `<div class="row"><div><b>${esc(f.k)}</b><div class="muted">${esc(f.note)}</div></div>
+       ${f.notified ? `<span class="chip ok">Driver notified</span>` : `<span class="chip warn">Driver not notified</span>`}</div>`).join("")}</div>` : ""}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${nextIdx >= 0 ? `<button class="primary" data-act="start" data-idx="${nextIdx}">Next vehicle: ${VEHICLES[nextIdx].id}</button>` : `<span class="chip ok">All checks for today are done</span>`}
+      <button data-act="back">Back to today's checks</button>
+    </div>`;
+}
+
+/* ---------- Render + events ---------- */
+let timerHandle = null;
+function render() {
+  const app = document.getElementById("app");
+  const focusId = document.activeElement && document.activeElement.id;
+  const caret = document.activeElement && document.activeElement.selectionStart;
+  app.innerHTML = state.screen === "list" ? screenList() : state.screen === "check" ? screenCheck() : screenDone();
+  if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret); } }
+  clearInterval(timerHandle);
+  if (state.screen === "check") {
+    const tick = () => { const t = document.getElementById("timer"); if (t) t.textContent = fmt(Date.now() - state.check.startedAt); };
+    tick(); timerHandle = setInterval(tick, 1000);
+  }
+}
+
+document.getElementById("app").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b || b.disabled) return;
+  const i = Number(b.dataset.i), act = b.dataset.act;
+  if (act === "start") startCheck(Number(b.dataset.idx));
+  else if (act === "back") setState({ screen: "list", check: null });
+  else if (act === "confirmAll") setState(s => ({ check: { ...s.check, items: s.check.items.map(it => it.exception ? it : { ...it, confirmed: true }) } }));
+  else if (act === "decide") updateItem(i, { decision: b.dataset.d });
+  else if (act === "notify") updateItem(i, { notified: true, notifiedAt: nowLabel() });
+  else if (act === "submit") submit();
+  else if (act === "edit") {
+    const it = state.check.items.find(x => x.i === i);
+    const nv = prompt(`Edit ${it.k}`, it.v);
+    if (nv !== null && nv.trim() && nv !== it.v) updateItem(i, { v: nv.trim(), edited: true, ts: "today " + nowLabel(), confirmed: false });
+  }
+});
+document.getElementById("app").addEventListener("input", e => {
+  const f = e.target.dataset.field; if (!f) return;
+  updateItem(Number(e.target.dataset.i), { [f]: e.target.value });
+});
+
+/* Theme toggle (in-memory only) */
+const root = document.documentElement, themeBtn = document.getElementById("theme");
+function setTheme(t) { root.setAttribute("data-theme", t); themeBtn.textContent = t === "dark" ? "◑ Light mode" : "◐ Dark mode"; }
+setTheme(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+themeBtn.addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+render();
+</script>
+</body>
+</html>
