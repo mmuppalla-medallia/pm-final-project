@@ -87,7 +87,7 @@ This is deliberately skewed toward Core. The 4-week pilot has one job: move comp
 
 > *RouteLogic Velocity pilot, 4 weeks, 3 accounts.* Fleet coordinators at regional delivery fleets spend 14.6 minutes logging each pre-trip compliance check, against a 3-minute benchmark. That cost is part of the 31 minutes a day they now lose to manual workarounds (up 3.4x in two years), and it is why one dispatcher calls a WhatsApp group their "real system." Today RouteLogic makes coordinators re-type driver, vehicle and inspection data it already holds.
 >
-> The One-Click Compliance Checklist opens each check already filled in from RouteLogic's own records, with the source and time of every value shown. Coordinators confirm all passing items in one click and work only the exceptions RouteLogic pins to the top: missing data and items that failed last inspection. RouteLogic never marks an item as passing without a record behind it, and submitting writes the same compliance record as today. Coordinators finish the check where it belongs, in RouteLogic, and get back to dispatch.
+> The One-Click Compliance Checklist opens each check already filled in from RouteLogic's own records, with the source and time of every value shown. Coordinators work only the exceptions RouteLogic pins to the top, then confirm the pre-filled items and submit in a single click. The exceptions are missing data and items that failed last inspection. RouteLogic never marks an item as passing without a record behind it, and submitting writes the same compliance record as today. Coordinators finish the check where it belongs, in RouteLogic, and get back to dispatch.
 
 **Success Metrics**
 - **Primary:** Average compliance check completion time, from 14.6 min to under 7 min in the 4-week pilot (a 50% cut), moving toward the 3-min benchmark. Measured from the start and submit timestamps on each check.
@@ -100,10 +100,10 @@ This is deliberately skewed toward Core. The 4-week pilot has one job: move comp
 1. *As a fleet coordinator starting the morning shift, I want each vehicle's pre-trip check pre-filled from data RouteLogic already has, so that I stop re-typing driver, vehicle and inspection details.*
    - AC: Every checklist field with a source record in RouteLogic opens pre-filled. Each shows its source and the timestamp of that record.
    - AC: A field with no source record opens empty and appears as an exception, never as passing.
-2. *As a fleet coordinator, I want to confirm all passing items in one click and see only the exceptions, so that I finish each check in under 7 minutes instead of 14.6.*
-   - AC: "Confirm all passing" confirms every pre-filled passing item in one click and leaves exceptions untouched.
-   - AC: Exceptions are pinned above passing items. Submit stays disabled, with the count of unresolved exceptions shown, until every exception is resolved.
-   - AC: A check with zero exceptions completes in 3 clicks or fewer (Start → Confirm all passing → Submit).
+2. *As a fleet coordinator, I want to work only the exceptions and confirm everything else as I submit, so that I finish each check in under 7 minutes instead of 14.6.*
+   - AC: There is no separate confirm step. One "Confirm & submit" button confirms every pre-filled item and writes the record, and the line above it states how many pre-filled items it confirms.
+   - AC: Exceptions are pinned above passing items. "Confirm & submit" stays disabled, with the count of unresolved exceptions shown, until every exception is resolved, then enables immediately.
+   - AC: A check with zero exceptions completes in 2 clicks or fewer (Start check → Confirm & submit).
 3. *As a fleet coordinator who finds a failed item, I want to record the failure and tell the driver from the checklist, so that I do not switch to WhatsApp to chase it.*
    - AC: Marking an exception as Fail requires a note before it counts as resolved.
    - AC: A failed item shows a "Notify driver" action that sends an in-app message (Should Have; simulated in the prototype).
@@ -114,27 +114,27 @@ This is deliberately skewed toward Core. The 4-week pilot has one job: move comp
 | # | Screen | UI elements |
 |---|---|---|
 | 1 | **Entry point: Today's pre-trip checks** | Shift header (date, coordinator, count due) · one row per vehicle due: vehicle ID, assigned driver, route, status chip (Not started / Done, with time taken) · "Start check" button per row · "Staleness rule: pending legal/compliance" notice |
-| 2 | **Feature core: Pre-filled checklist** | Vehicle, driver and route header · elapsed timer against the 3-min benchmark (Could Have) · **Exceptions** panel pinned at top: reason ("No data in RouteLogic" / "Failed at last inspection"), value input where data is missing, Pass / Fail buttons, required note on Fail, "Notify driver" on Fail · **Pre-filled items** list: value, source + timestamp label, status · "Confirm all passing (N)" button · Submit button with disabled-reason text ("Resolve 2 exceptions to submit") |
-| 3 | **Success / confirmation: Check submitted** | Compliance record ID · time taken vs. 14.6-min baseline and 3-min benchmark · counts: confirmed in one click / exceptions resolved / failures recorded · list of recorded failures and whether the driver was notified · "Next vehicle" and "Back to today's checks" buttons |
+| 2 | **Feature core: Pre-filled checklist** | Vehicle, driver and route header · elapsed timer against the 3-min benchmark (Could Have) · **Exceptions** panel pinned at top: reason ("No data in RouteLogic" / "Failed at last inspection"), value input where data is missing, Pass / Fail buttons, required note on Fail, "Notify driver" on Fail · **Pre-filled items** list: value, source + timestamp label, status · attestation line ("Submitting confirms the 6 pre-filled items as checked") · single "Confirm & submit" button with disabled-reason text ("Resolve 2 exceptions to submit") |
+| 3 | **Success / confirmation: Check submitted** | Compliance record ID · time taken vs. 14.6-min baseline and 3-min benchmark · counts: pre-filled items confirmed on submit / exceptions resolved / failures recorded · list of recorded failures and whether the driver was notified · "Next vehicle" and "Back to today's checks" buttons |
 
 **Functional Requirements** (from Must Have)
 
 1. **Pre-fill:** 100% of checklist fields that have a source record in RouteLogic (vehicle, assigned driver, route, odometer, last inspection result) are pre-filled when the checklist opens.
 2. **Missing data is never a pass:** 0 fields without a source record are shown or saved as passing. Each one becomes an exception.
 3. **Source timestamp:** Every pre-filled value stores the timestamp of its source record. That gives legal/compliance one place to apply a staleness rule later.
-4. **Confirm all passing:** A single action sets every pre-filled passing item to confirmed. It never changes an exception.
-5. **Exceptions first, submit gated:** Exceptions render above passing items. Submit is disabled while any exception is unresolved, or any item is unconfirmed.
+4. **Single confirm-and-submit:** One "Confirm & submit" action confirms every pre-filled item and writes the record. There is no separate confirm step, and the button never resolves an exception on the coordinator's behalf.
+5. **Exceptions first, submit gated:** Exceptions render above passing items. "Confirm & submit" is disabled while any exception is unresolved, and enabled as soon as none are.
 6. **Same record:** Submit writes the existing compliance record type with the same fields, so it counts in the current completion rate and audit trail.
 7. **Timing:** Opening the checklist records a start timestamp, and Submit records a submit timestamp. Duration is saved per check to measure 14.6 → under 7 min.
-8. **Clean-check speed:** A check with zero exceptions completes in 3 clicks or fewer from the entry screen.
+8. **Clean-check speed:** A check with zero exceptions completes in 2 clicks or fewer from the entry screen.
 
 **Smart Behaviors**
 
 | Situation (If…) | Outcome (Then…) |
 |---|---|
-| Every field has a source record and passed last inspection | All items appear under Pre-filled items; "Confirm all passing" enables Submit right away |
+| Every field has a source record and passed last inspection | All items appear under Pre-filled items, and "Confirm & submit" is enabled as soon as the checklist opens |
 | A field has no source record in RouteLogic | It appears under Exceptions as "No data in RouteLogic". The coordinator enters a value and marks Pass or Fail |
-| An item failed at its last inspection | It appears under Exceptions as "Failed at last inspection", showing the prior result. It is never included in Confirm all |
+| An item failed at its last inspection | It appears under Exceptions as "Failed at last inspection", showing the prior result. Submit stays blocked until the coordinator marks it Pass or Fail |
 | The coordinator marks an exception as Fail | A note is required. "Notify driver" appears. The item counts as resolved once the note is saved |
 | The coordinator edits a pre-filled value | The item's source label changes to "Edited by coordinator" with the time of the edit |
 | Exceptions are still unresolved when Submit is pressed | Submit stays disabled and shows "Resolve N exceptions to submit" |
@@ -159,7 +159,7 @@ This is deliberately skewed toward Core. The 4-week pilot has one job: move comp
 
 **Edge Cases**
 - **No pre-fill possible** (new vehicle, no records): every item is an exception and the checklist works as a manual form. That is no worse than today, and the case is flagged in the pilot data.
-- **Every item failed last inspection:** Confirm all passing is disabled (0 eligible), and the coordinator resolves each item one by one.
+- **Every item failed last inspection:** there are 0 pre-filled items to confirm. The coordinator resolves each item, then submits.
 - **Fail with no note:** the item stays unresolved and Submit stays disabled.
 - **Double-click on Submit:** the button disables on the first click, and one record is written.
 - **Driver reassigned after the checklist was opened:** out of scope for the prototype. In the pilot, the header driver comes from the assignment when the check was opened and is logged with the record.
@@ -175,7 +175,7 @@ This is deliberately skewed toward Core. The 4-week pilot has one job: move comp
 
 | # | Type | Target |
 |---|---|---|
-| 1 | Time-on-task | Pilot: average compliance check completion time **under 7 min** (from 14.6). Prototype test: a clean check takes **3 clicks or fewer and under 60 seconds**; a 2-exception check takes **under 3 min** (the benchmark) |
+| 1 | Time-on-task | Pilot: average compliance check completion time **under 7 min** (from 14.6). Prototype test: a clean check takes **2 clicks or fewer and under 60 seconds**; a 2-exception check takes **under 3 min** (the benchmark) |
 | 2 | Accuracy | **100%** of pre-filled values match their source record; **0%** of fields without a source record are shown or saved as passing |
 | 3 | Safety triggers | **100%** of missing-data and failed-last-inspection items appear as exceptions, and Submit is blocked **100%** of the time while any exception is unresolved or a Fail has no note. Guardrail check: completion rate ≥ baseline and coordinator DAU not down at the 3 pilot accounts |
 
@@ -185,4 +185,4 @@ _A visual or interactive model of your proposed solution._
 
 **Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single self-contained file. Open it in any browser.
 
-It demonstrates the B1a core flow: a pre-filled pre-trip check where the coordinator confirms all passing items in one click, resolves only the pinned exceptions (missing data is never auto-passed), and submits against a live timer compared with the 14.6-min baseline and 3-min benchmark.
+It demonstrates the B1a core flow: a pre-filled pre-trip check where the coordinator resolves only the pinned exceptions (missing data is never auto-passed), then confirms the pre-filled items and submits in one click against a live timer compared with the 14.6-min baseline and 3-min benchmark.
