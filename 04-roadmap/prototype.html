@@ -134,7 +134,6 @@ function startCheck(idx) {
       items: v.items.map((it, i) => ({
         ...it, i,
         exception: it.status !== "pass",   // FR2: missing / failed-last never auto-pass
-        confirmed: false,
         decision: null, note: "", entered: "", notified: false, edited: false
       }))
     }
@@ -146,7 +145,7 @@ function updateItem(i, patch) {
 }
 
 function isResolved(it) {
-  if (!it.exception) return it.confirmed;
+  if (!it.exception) return true;
   if (it.status === "missing" && !it.entered.trim()) return false;
   if (it.decision === "pass") return true;
   if (it.decision === "fail") return it.note.trim().length > 0;
@@ -159,7 +158,7 @@ function submit() {
   const ms = Date.now() - c.startedAt;
   const rec = {
     id: "CMP-" + (state.recordSeq + 1), ms,
-    oneClick: c.items.filter(it => !it.exception && it.confirmed && !it.edited).length,
+    prefilled: c.items.filter(it => !it.exception).length,
     exceptions: c.items.filter(it => it.exception).length,
     failures: c.items.filter(it => it.exception && it.decision === "fail").map(it => ({ k: it.k, note: it.note, notified: it.notified }))
   };
@@ -192,11 +191,9 @@ function screenCheck() {
   const exc = c.items.filter(it => it.exception);
   const pre = c.items.filter(it => !it.exception);
   const unresolvedExc = exc.filter(it => !isResolved(it)).length;
-  const unconfirmed = pre.filter(it => !it.confirmed).length;
-  const canSubmit = unresolvedExc === 0 && unconfirmed === 0;
+  const canSubmit = unresolvedExc === 0;
   let reason = [];
   if (unresolvedExc) reason.push(`Resolve ${unresolvedExc} exception${unresolvedExc > 1 ? "s" : ""}`);
-  if (unconfirmed) reason.push(`confirm ${unconfirmed} pre-filled item${unconfirmed > 1 ? "s" : ""}`);
 
   return `
     <h1>${v.id} · Pre-trip compliance check</h1>
@@ -213,14 +210,14 @@ function screenCheck() {
         <div class="item">
           <div><b>${esc(it.k)}</b>: ${esc(it.v)}
             <div class="src">${it.edited ? `Edited by coordinator · ${esc(it.ts)}` : `From ${esc(it.src)} · ${esc(it.ts)}`}</div></div>
-          <div>${it.confirmed ? `<span class="chip ok">Confirmed</span>` : `<span class="chip info">Pass · not confirmed</span>`}
+          <div>${it.edited ? `<span class="chip warn">Edited · pass</span>` : `<span class="chip ok">Pre-filled · pass</span>`}
             <button data-act="edit" data-i="${it.i}" aria-label="Edit ${esc(it.k)}">Edit</button></div>
         </div>`).join("")}
     </div>
 
     <div class="actions">
-      <button class="primary" data-act="confirmAll" ${unconfirmed ? "" : "disabled"}>Confirm all passing (${unconfirmed})</button>
-      <button class="primary" data-act="submit" ${canSubmit ? "" : "disabled"}>Submit check</button>
+      <div style="flex-basis:100%" class="muted">Submitting confirms the ${pre.length} pre-filled item${pre.length === 1 ? "" : "s"} as checked${exc.length ? ` and records your ${exc.length} exception result${exc.length === 1 ? "" : "s"}` : ""}.</div>
+      <button class="primary" data-act="submit" ${canSubmit ? "" : "disabled"}>Confirm &amp; submit</button>
       <span class="muted">${canSubmit ? "Ready to submit." : reason.join(" and ") + " to submit."}</span>
       <button data-act="back" style="margin-left:auto">Cancel</button>
     </div>`;
@@ -258,7 +255,7 @@ function screenDone() {
       <div class="big">${fmt(r.ms)}</div>
       <p class="muted">${pctFaster}% faster than today's ${BASELINE_MIN}-min average · ${mins <= BENCHMARK_MIN ? "within" : "over"} the ${BENCHMARK_MIN}-min benchmark · pilot target &lt; ${PILOT_TARGET_MIN} min</p>
       <div class="stats">
-        <div class="stat"><b>${r.oneClick}</b>confirmed in one click</div>
+        <div class="stat"><b>${r.prefilled}</b>pre-filled items confirmed on submit</div>
         <div class="stat"><b>${r.exceptions}</b>exceptions resolved</div>
         <div class="stat"><b>${r.failures.length}</b>failures recorded</div>
       </div>
@@ -292,14 +289,13 @@ document.getElementById("app").addEventListener("click", e => {
   const i = Number(b.dataset.i), act = b.dataset.act;
   if (act === "start") startCheck(Number(b.dataset.idx));
   else if (act === "back") setState({ screen: "list", check: null });
-  else if (act === "confirmAll") setState(s => ({ check: { ...s.check, items: s.check.items.map(it => it.exception ? it : { ...it, confirmed: true }) } }));
   else if (act === "decide") updateItem(i, { decision: b.dataset.d });
   else if (act === "notify") updateItem(i, { notified: true, notifiedAt: nowLabel() });
   else if (act === "submit") submit();
   else if (act === "edit") {
     const it = state.check.items.find(x => x.i === i);
     const nv = prompt(`Edit ${it.k}`, it.v);
-    if (nv !== null && nv.trim() && nv !== it.v) updateItem(i, { v: nv.trim(), edited: true, ts: "today " + nowLabel(), confirmed: false });
+    if (nv !== null && nv.trim() && nv !== it.v) updateItem(i, { v: nv.trim(), edited: true, ts: "today " + nowLabel() });
   }
 });
 document.getElementById("app").addEventListener("input", e => {
