@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteLogic Velocity, Product Management Foundations Final Project</title>
+<style>
+:root{--bg:#07162C;--fg:#ffffff;--muted:rgba(255,255,255,0.72);--line:rgba(255,255,255,0.10);--card:rgba(255,255,255,0.04);--acc:#3b82f6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:'Saans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.55;overflow:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,color-mix(in srgb,var(--acc) 14%,transparent) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 90% 90%,rgba(168,139,250,0.08) 0%,transparent 60%);pointer-events:none}
+a{color:var(--acc)}
+.deck{position:fixed;inset:0;overflow:hidden}
+.track{display:flex;height:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.slide{flex:0 0 100vw;width:100vw;height:100%;padding:72px 40px 110px;display:flex;overflow:hidden;position:relative}
+.wrap{width:100%;max-width:1440px;margin:0 auto;display:flex;flex-direction:column;min-height:0;height:100%}
+.center{justify-content:center;align-items:center;text-align:center}
+.badge{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:999px;padding:6px 14px;margin-bottom:24px}
+.hero h1{font-size:clamp(44px,7vw,84px);font-weight:900;line-height:1.02;margin:0 0 20px;background:linear-gradient(135deg,#ffffff 0%,var(--acc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.who{font-size:17px;color:var(--muted);margin:0 0 28px}
+.cta{display:inline-block;background:var(--acc);color:#07162C;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:800;font-size:14px}
+.eyebrow{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+h2{font-family:'Saans',sans-serif;font-size:clamp(32px,4.4vw,56px);font-weight:800;letter-spacing:-.01em;line-height:1.1;margin:0 0 14px}
+.lede{color:var(--muted);font-size:18px;max-width:720px;margin:0 auto}
+.head{margin-bottom:26px}
+.head .lede{margin:0;text-align:left}
+.head .eyebrow{margin-bottom:10px}
+.head h2{margin-bottom:10px}
+.foot{font-size:20px;color:var(--muted);margin:0}
+.block{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid color-mix(in srgb,var(--col) 40%,transparent);border-radius:18px;overflow:hidden}
+.block-head{flex:0 0 auto;padding:22px 30px;background:linear-gradient(135deg,color-mix(in srgb,var(--col) 20%,transparent),transparent 75%);border-bottom:1px solid color-mix(in srgb,var(--col) 25%,transparent);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.m-num{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--col)}
+.m-name{font-size:24px;font-weight:800}
+.cols{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);overflow-x:auto;overflow-y:hidden}
+.cols.wide{grid-auto-columns:minmax(300px,1fr)}
+.col{padding:24px 28px;overflow-y:auto;min-height:0;border-right:1px solid var(--line)}
+.col:last-child{border-right:0}
+.col h4{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--col);margin:0 0 12px}
+.col h4:not(:first-child){margin-top:22px}
+.col p{margin:0 0 9px;font-size:14.5px}
+.col ul{margin:0 0 10px;padding-left:18px;font-size:14.5px}
+.col li{margin-bottom:7px}
+.col strong{color:#ffffff}
+.insight p{font-size:16.5px;line-height:1.6}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 24px 20px;background:linear-gradient(transparent,rgba(7,22,44,.92) 45%)}
+.nav button{background:transparent;border:1px solid var(--line);color:var(--fg);border-radius:999px;width:40px;height:40px;cursor:pointer;font-size:20px;line-height:1;font-family:inherit}
+.nav button:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.nav button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.25);cursor:pointer}
+.dot.on{background:var(--acc);transform:scale(1.3)}
+.count{font-size:12px;color:var(--muted);min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.cols::-webkit-scrollbar,.col::-webkit-scrollbar{height:8px;width:8px}
+.cols::-webkit-scrollbar-thumb,.col::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
+@media (max-width:800px){
+.slide{padding:56px 18px 104px}
+.m-name{font-size:19px}
+.cols{grid-auto-columns:85vw}
+.hero h1{font-size:44px}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<main class="track" id="track">
+
+<section class="slide hero" aria-label="Title">
+<div class="wrap center">
+<span class="badge">Product Management Foundations &middot; Final Project</span>
+<h1>RouteLogic Velocity</h1>
+<p class="who">Manaswini Muppalla</p>
+<a class="cta" href="https://github.com/mmuppalla-medallia/pm-final-project" target="_blank" rel="noopener">View the repo &rarr;</a>
+</div>
+</section>
+
+<section class="slide" aria-label="The product">
+<div class="wrap center">
+<div class="eyebrow">The product</div>
+<h2>From problem to launch</h2>
+<p class="lede">One product carried through every stage of the product development life cycle, one deliverable per module.</p>
+</div>
+</section>
+
+<section class="slide" aria-label="Module 1 Problem Hook and Value Proposition">
+<div class="wrap">
+<article class="block" style="--col:#34d399">
+<header class="block-head"><div class="m-num">1 &middot; Module 1</div><div class="m-name">Problem Hook &amp; Value Proposition</div></header>
+<div class="cols">
+<div class="col">
+<h4>Responses</h4>
+<ul>
+<li><strong>Chosen path, which scenario are you committing to? (StreamLine or RouteLogic, or your own):</strong> RouteLogic Velocity</li>
+<li><strong>Strategic crisis, based on the brief, if the company does nothing for 12 months, what happens to its market position?:</strong> If we do nothing for 12 months, RouteLogic gets displaced from two directions: specialist competitors that solve real-time coordination better than we do, and larger competitors that have figured out the overall experience. As frontline usage keeps falling, the pressure shows up at renewal, and our market share declines.</li>
+<li><strong>Moment of misery, what is the user likely doing outside the product (Google, spreadsheets, a competitor) because your tool isn’t serving them?:</strong> People responsible for real-time fleet coordination are working around RouteLogic. They coordinate by phone and text, and they track live fleet status in separate tools or spreadsheets, because RouteLogic is too slow for time-sensitive decisions.</li>
+<li><strong>Problem hook, summarize the business risk and user pain into one urgent sentence.:</strong> People responsible for real-time fleet coordination are abandoning RouteLogic for faster workarounds, and unless we make their time-sensitive work fast inside the platform, we will lose them, and then our largest account, to a leaner competitor.</li>
+<li><strong>Value proposition, based on the proposed initiative (Spotlight or Velocity), what is the new value and why is it urgent to launch now?:</strong> For people responsible for real-time fleet coordination, we will make coordination the fastest thing RouteLogic does, with enterprise power still one step away, because our largest account is already trialing a faster competitor.</li>
+</ul>
+</div>
+<div class="col">
+<h4>Cold-read your own hook</h4>
+<ul>
+<li><strong>Is the business risk high enough to justify a new initiative, a high-stakes threat, or a minor inconvenience?:</strong> Yes, this is a high-stakes threat that justifies a new initiative. Our largest account is already trialing a leaner competitor, and it this might not be an isolated case: the same decline in frontline usage and the same complexity exist across our customer base. If we don’t act, other accounts are likely to follow and move to competitors that solve real-time fleet coordination better.</li>
+<li><strong>Is the moment of misery a systemic problem or just an edge case?:</strong> This is a Systemic problem. The brief says the 95% who rely on RouteLogic daily are struggling with the added complexity, usage is declining among the people who coordinate in real time, and our largest account is already trialing a leaner competitor.</li>
+<li><strong>Does the value proposition actually remove the obstacle you identified, or is it a generic feature?:</strong> We targeted the value proposition at the specific problem the internal data shows, so it addresses the obstacle directly.</li>
+</ul>
+</div>
+</div>
+</article>
+</div>
+</section>
+
+<section class="slide" aria-label="Module 3 Data-Backed Hypothesis">
+<div class="wrap">
+<article class="block" style="--col:#34d399">
+<header class="block-head"><div class="m-num">1 &middot; Module 3</div><div class="m-name">Data-Backed Hypothesis</div></header>
+<div class="cols">
+<div class="col">
+<h4>Pre-work · Hypothesis check</h4>
+<ul>
+<li><strong>Role , who you are solving for (from M2):</strong> The Dispatcher - An office-based coordinator who assigns and reroutes drivers throughout the day from the RouteLogic dashboard.</li>
+<li><strong>Goal , what this user is ultimately trying to achieve:</strong> To see where every driver and stop stands right now, so they can make reassignment decisions that reach drivers right away.</li>
+<li><strong>Friction / moment of misery , the specific pain blocking their goal:</strong> They reassign a stop in RouteLogic, and it takes 8–15 minutes to reach the driver, with no push notification. The driver keeps following the old route in the meantime, so the dispatcher sends the change on WhatsApp instead.</li>
+<li><strong>Current workaround , the external tool or manual process they rely on (M2):</strong> WhatsApp groups and text messages</li>
+<li><strong>Problem Hook , your one-sentence framing of the business crisis (M1):</strong> People responsible for real-time fleet coordination are abandoning RouteLogic for faster workarounds, and unless we make their time-sensitive work fast inside the platform, we will lose them, and then our largest account, to a leaner competitor.</li>
+<li><strong>Value Proposition , the outcome your initiative promised to deliver (M1):</strong> For people responsible for real-time fleet coordination, we will make coordination the fastest thing RouteLogic does, with enterprise power still one step away, because our largest account is already trialing a faster competitor.</li>
+</ul>
+</div>
+<div class="col">
+<h4>Read your data snapshots</h4>
+<ul>
+<li><strong>Does the low adoption confirm your persona is burdened by tools they don’t use? Note whether the low scheduling adoption (42%) for coordinators matches your M2 moment of misery.:</strong> Yes. The low scheduling adoption (42%) confirms that dispatchers are burdened by tools they don&#39;t use, which are mainly used by managers. It also matches my M2 moment of misery. When a reassigned route takes too long to reach the driver, dispatchers stop relying on RouteLogic and use outside channels to communicate. The low adoption among drivers likely follows the same pattern, since they may be relying entirely on those outside channels instead of RouteLogic.</li>
+</ul>
+<p>it does match with the moment of misery where I meantioned the reassigning Route would take time for the updates to reach the driver and hence dispatchers are using alternative options for communication. I matches with the low adoption from dispatchers and all the more low adoption from Drivers as they might be completely relying on the alternate forms of communication outside the Routevelicity</p>
+<ul>
+<li><strong>Does the workflow data match the manual process or hack you documented in M2? Note whether the specific drop-offs or time gaps explain why your persona avoids the digital tool.:</strong> Yes, partly. The M2 hack is WhatsApp groups and text messages. Drop-off is small until route assignment (94% to 71%) and continues through compliance checks, which take 14.6 min vs. a 3-min benchmark, and shift handoff, where only 31% complete the step. This is consistent with coordinators moving communication and handoff to WhatsApp/text. The time gaps explain why they avoid the tool: the steps after assignment cost far more time than they should.</li>
+<li><strong>Look at the CSAT heatmap. Which specific cell most directly maps to your persona’s friction? Note how the NPS trend justifies the urgency of your M1 Problem Hook.:</strong> No cell maps directly. My moment of misery sits in Core Dispatch, which coordinators rate 4.1, their highest score. The closest cell is Compliance (2.2), which fits the funnel gap of 14.6 min vs. a 3-min benchmark. This suggests the friction comes from the layers around core dispatch, not the core itself. The NPS trend justifies the urgency: coordinator NPS has fallen 30 points, from +18 to -12, and 31 minutes a day are now lost to manual workarounds. Accounts citing complexity as a churn reason have risen from 1 of 8 to 4 of 5.</li>
+</ul>
+</div>
+<div class="col">
+<h4>Step 3 · Craft your hypothesis</h4>
+<ul>
+<li><strong>Qualitative evidence (from M2) , quote the specific friction / moment of misery for your persona:</strong> Coordinators are moving their work off RouteLogic and onto outside tools. In the research, a fleet dispatcher describes keeping a WhatsApp group as the real system for coordination. This shows coordinators are working around the product instead of relying on it.</li>
+</ul>
+<p>Note: this is a refined moment of misery, updated from my original M2 after reviewing the quantitative data.</p>
+<ul>
+<li><strong>Quantitative evidence (from M3) , name the metric or data point that confirms the pain; cite the number:</strong> Coordinators lose an average of 31 minutes a day to manual workarounds, up 3.4x from about 9 minutes two years ago</li>
+<li><strong>Persona , role, goal, and the friction you confirmed in the reconciliation steps:</strong> Role: Fleet coordinator (dispatcher) at a regional delivery fleet, responsible for real-time fleet coordination.</li>
+</ul>
+<p>Goal: Assign routes and keep drivers moving through the shift without losing time on admin work.</p>
+<p>Friction: Coordinators also run coordination on WhatsApp groups outside the platform, and the time lost to manual workarounds has risen to 31 min a day.</p>
+</div>
+<div class="col">
+<h4>Hypothesis and metrics</h4>
+<ul>
+<li><strong>Problem you are solving , one sentence describing the specific friction this initiative removes:</strong> Compliance logging takes coordinators 14.6 minutes against a 3-minute benchmark, pushing them into manual workarounds that now cost 31 minutes a day.</li>
+<li><strong>Strategic outcome , what behaviour change do you expect, and how does it map to retention / revenue / churn?:</strong> I expect coordinators to complete compliance checks inside RouteLogic in far less time, so more of them reach shift handoff and the daily report instead of dropping off. This should reduce the 31 minutes a day lost to manual workarounds and improve coordinator NPS. Since 4 of 5 accounts cite complexity as a churn reason, I expect that less friction in a heavily used workflow will lower complexity-driven churn risk.</li>
+<li><strong>Primary success metric (initiative signal) , the leading indicator that tells you the gap is closing:</strong> Average compliance check completion time, down from 14.6 min toward the 3-min benchmark.</li>
+<li><strong>Guardrail metric (product signal) , the metric that must NOT drop; it protects your existing base:</strong> Compliance completion rate must not fall below today&#39;s level, and coordinator daily active usage must not decline.</li>
+<li><strong>Decision window , how much time or data before you scale, pivot, or kill? minimum threshold to proceed?:</strong> 4-week pilot. Scale if compliance completion time drops from 14.6 min toward under 7 min with completion rate held. Pivot if time improves but completion falls. Kill if no movement.</li>
+<li><strong>Draft your full hypothesis sentence , one to three sentences; quote the metric, name the persona, name the outcome:</strong> Based on coordinators losing 31 minutes a day to manual workarounds (up 3.4x in two years) and compliance logging taking 14.6 minutes against a 3-minute benchmark, I believe that making compliance logging faster for fleet coordinators will keep more of them in RouteLogic through shift handoff and reduce complexity-driven churn risk, as measured by a 50% reduction in average compliance check completion time. I will protect compliance completion rate and coordinator daily active usage, and will make a go/no-go decision after a 4-week pilot.</li>
+</ul>
+</div>
+</div>
+</article>
+</div>
+</section>
+
+<section class="slide" aria-label="Module 2 Competitive Analysis and Journey Map">
+<div class="wrap">
+<article class="block" style="--col:#22d3ee">
+<header class="block-head"><div class="m-num">2 &middot; Module 2</div><div class="m-name">Competitive Analysis &amp; Journey Map</div></header>
+<div class="cols">
+<div class="col">
+<h4>Responses</h4>
+<ul>
+<li><strong>Role, who are you solving for? (the specific user segment or profile):</strong> The Dispatcher - An office-based coordinator who assigns and reroutes drivers throughout the day from the RouteLogic dashboard.</li>
+<li><strong>Goal, what is this user ultimately trying to achieve?:</strong> To see where every driver and stop stands right now, so they can make reassignment decisions that reach drivers right away.</li>
+<li><strong>Friction, the main barrier (moment of misery) stopping them from succeeding:</strong> They reassign a stop in RouteLogic, and it takes 8–15 minutes to reach the driver, with no push notification. The driver keeps following the old route in the meantime, so the dispatcher sends the change on WhatsApp instead.</li>
+<li><strong>External tools, the outside platforms or tools the user is forced to use:</strong> WhatsApp groups and text messages</li>
+</ul>
+</div>
+<div class="col">
+<ul>
+<li><strong>The process, the 3 to 5 manual steps the user takes to get the job done:</strong> 1. Reassign the stop in the RouteLogic dashboard. They still do this so the system has a record.</li>
+</ul>
+<p>2. Switch to WhatsApp or SMS right away. They know the change won&#39;t reach the driver for 8–15 minutes and that no push notification will go out.</p>
+<p>3. Retype the change by hand. This means the new stop, the address, and sometimes the order of the remaining stops, sent to the driver or the fleet group chat.</p>
+<p>4. Wait for the driver to see it and reply. The driver is usually driving, so this can take a while. If there&#39;s no reply, the dispatcher may call. (inferred)</p>
+<p>5. Track progress through WhatsApp replies instead of the dashboard. Driver status takes 20–60 minutes to appear on the board, so the chat becomes their live view of the fleet.</p>
+</div>
+<div class="col">
+<ul>
+<li><strong>Core frustration, the exact moment the process feels most “broken”:</strong> The process breaks when the user does everything the tool asks of them and the job still isn&#39;t done. They have to switch straight to an outside tool and do the same task again, even though it&#39;s the task the product was built for.</li>
+<li><strong>The evidence, a specific quote or behavior from the research that proves this:</strong> The research note: I reassign a route and the driver doesn&#39;t see it for ten, fifteen minutes. By then they&#39;ve driven the wrong way. We keep a WhatsApp group as the real system.</li>
+<li><strong>Your journey map, a shareable link, or the map file you committed (e.g. journey-map.html):</strong> https://github.com/mmuppalla-medallia/pm-final-project/blob/module-2-ai-synthesis/02-discovery/dispatcher-journey-map.png</li>
+</ul>
+</div>
+</div>
+</article>
+</div>
+</section>
+
+<section class="slide" aria-label="Module 4 Roadmap PRD and Prototype">
+<div class="wrap">
+<article class="block" style="--col:#60a5fa">
+<header class="block-head"><div class="m-num">3 &middot; Module 4</div><div class="m-name">Roadmap, PRD &amp; Prototype</div></header>
+<div class="cols wide">
+
+<div class="col">
+<h4>Roadmap</h4>
+<p><strong>Initiative:</strong> RouteLogic Velocity · <strong>Persona:</strong> Fleet coordinator (dispatcher)</p>
+<p><strong>Primary metric:</strong> Average compliance check completion time, 14.6 min → toward the 3-min benchmark (pilot target: under 7 min).</p>
+<p><strong>Guardrails:</strong> Compliance completion rate stays at or above today&#39;s level; coordinator daily active usage does not decline.</p>
+<p><strong>Moment of misery:</strong> Coordinators run their real coordination in a WhatsApp group instead of RouteLogic. Compliance logging (14.6 min vs. 3 min) is the biggest measured friction behind that.</p>
+<p><strong>Capacity this cycle:</strong> 2 eng + 1 designer + 1 CS lead · 4-week pilot · 3 accounts.</p>
+<p>Interactive version: [`roadmap.html`](roadmap.html)</p>
+</div>
+
+<div class="col">
+<h4>Scoring</h4>
+<p>Quadrant rule: Value 4–5 = high value; Effort 1–2 = low effort. High/Low = Quick Win · High/High = Major Project · Low/Low = Fill-In · Low/High = Time Sinker.</p>
+<p>ID &middot; Feature &middot; Value (1–5) &middot; Effort (1–5) &middot; Quadrant &middot; Bucket &middot; Lane &middot; Rationale</p>
+<p>B1a &middot; One-Click Compliance Checklist — v1 (pilot) &middot; 5 &middot; 3 &middot; Major Project &middot; 70 Core &middot; Now &middot; Goes straight at the 14.6-min compliance step; a v1 limited to the pilot&#39;s checks fits 2 eng in 4 weeks</p>
+<p>B1 &middot; One-Click Compliance Checklist — full rollout &middot; 5 &middot; 4 &middot; Major Project &middot; 70 Core &middot; Next &middot; Scales the pilot result to all check types and accounts once completion time drops and completion rate holds</p>
+<p>B6a &middot; Driver Alert Notifications — compliance flags only &middot; 4 &middot; 2 &middot; Quick Win &middot; 70 Core &middot; Now &middot; Push the compliance flag to the driver in-app so coordinators stop chasing fixes over WhatsApp, which shortens the check</p>
+<p>B6 &middot; Driver Alert Notifications — route changes &middot; 4 &middot; 3 &middot; Major Project &middot; 70 Core &middot; Next &middot; Removes the main reason the WhatsApp group exists (route changes taking 8–15 min to reach drivers)</p>
+<p>B3 &middot; Shift Handoff Wizard &middot; 4 &middot; 3 &middot; Major Project &middot; 70 Core &middot; Next &middot; Only 31% finish handoff; saves ~6.8 min/day, but it is the next step in the funnel, not the primary metric</p>
+<p>B2 &middot; Smart Daily Report Auto-Fill &middot; 4 &middot; 4 &middot; Major Project &middot; 10 Explore &middot; Later &middot; An unproven AI bet; it relies on clean compliance data, which B1 has to produce first</p>
+<p>B4 &middot; Mobile-First Coordinator Dashboard &middot; 4 &middot; 5 &middot; Major Project &middot; 20 Adjacent &middot; Later &middot; Moves the product to a new channel; too large for this team this quarter and does not touch compliance time directly</p>
+<p>B9 &middot; Compliance Audit Trail Export &middot; 3 &middot; 2 &middot; Fill-In &middot; 70 Core &middot; Later &middot; Useful for regulators, but it runs after the check and does not shorten it</p>
+<p>B5 &middot; Step Progress Indicator &middot; 2 &middot; 1 &middot; Fill-In &middot; 70 Core &middot; Later &middot; Cheap UI polish; it shows where you are but does not cut minutes from compliance</p>
+<p>B10 &middot; In-App Coordinator Training &middot; 2 &middot; 2 &middot; Fill-In &middot; 70 Core &middot; Later &middot; Helps new coordinators, but the pilot users are experienced; better to fix the flow than to teach the workaround</p>
+<p>B7 &middot; Contextual AI ETA Display &middot; 2 &middot; 3 &middot; Time Sinker &middot; 10 Explore &middot; Cut &middot; 11% adoption, and it is unrelated to compliance friction</p>
+<p>B8 &middot; Fleet Analytics Manager View &middot; 2 &middot; 4 &middot; Time Sinker &middot; 20 Adjacent &middot; Cut &middot; Built for managers, not coordinators, and adds the kind of complexity 4 of 5 churning accounts complain about</p>
+</div>
+
+<div class="col">
+<h4>Now</h4>
+<ul>
+<li><strong>B1a · One-Click Compliance Checklist v1 (Major Project, 70 Core)</strong></li>
+<li><strong>What ships:</strong> A compliance form pre-filled from vehicle, driver and route data already in RouteLogic. Coordinators confirm with one click and edit only the exceptions. Covers the pilot accounts&#39; daily pre-trip checks only.</li>
+<li><strong>When it is done:</strong> Live for every coordinator at the 3 pilot accounts by the end of week 2. Weeks 3–4 measure the primary metric against the 14.6-min baseline. Done = average completion time reported (target under 7 min) with completion rate and coordinator DAU at or above baseline.</li>
+<li><strong>B6a · Compliance-flag driver alerts (Quick Win, 70 Core)</strong></li>
+<li><strong>What ships:</strong> When a check flags an issue, the driver gets a push alert in-app, and the coordinator sees &quot;sent / acknowledged / resolved&quot; inline on the checklist, so nobody has to chase it over WhatsApp.</li>
+<li><strong>When it is done:</strong> Shipped to the 3 pilot accounts by the end of week 3, alongside B1a. Done = most flagged checks are acknowledged in-app during the pilot, and those checks close faster than the 14.6-min baseline.</li>
+</ul>
+
+<h4>Next</h4>
+<ul>
+<li><strong>B1 · Compliance Checklist full rollout:</strong> Every check type, all accounts, and auto-fill rules that customers can set up, based on what the pilot showed.</li>
+<li><strong>B6 · Route-change driver alerts:</strong> Push route reassignments to drivers in seconds instead of 8–15 min, using the B6a alert pipeline.</li>
+<li><strong>B3 · Shift Handoff Wizard:</strong> A guided handoff that brings forward open compliance flags and reassignments, aimed at the 31% handoff completion rate.</li>
+</ul>
+
+<h4>Later</h4>
+<ul>
+<li><strong>B2 · Smart Daily Report Auto-Fill (10 Explore):</strong> Outcome: the coordinator reviews and submits the daily report in one click. Source: M3 workflow funnel (drop-off after compliance); backlog AI item.</li>
+<li><strong>B4 · Mobile-First Coordinator Dashboard (20 Adjacent):</strong> Outcome: core dispatch, compliance and handoff in 2 taps from a phone, so WhatsApp is no longer faster. Source: M2 dispatcher research (WhatsApp as the real system).</li>
+<li><strong>B9 · Compliance Audit Trail Export (Fill-In):</strong> Outcome: a regulator-ready PDF in one click, with no manual compilation. Source: backlog request tied to regulatory audits (account compliance admins).</li>
+<li><strong>B5 · Step Progress Indicator (Fill-In):</strong> Outcome: coordinators always know which dispatch step they are on. Source: backlog UX request; M3 funnel drop-offs between steps.</li>
+<li><strong>B10 · In-App Coordinator Training (Fill-In):</strong> Outcome: new coordinators get up to speed without CS hand-holding. Source: CS lead / onboarding feedback.</li>
+</ul>
+</div>
+
+<div class="col">
+<h4>Cut List</h4>
+<p>ID &middot; Feature &middot; Reason</p>
+<p>B7 &middot; Contextual AI ETA Display &middot; Time Sinker (Value 2, Effort 3). Only 11% adoption today, and predictive ETA does not touch compliance time or the WhatsApp workaround. More AI surface without proven demand.</p>
+<p>B8 &middot; Fleet Analytics Manager View &middot; Time Sinker (Value 2, Effort 4). Built for managers, not our coordinator persona. Adds the kind of complexity 4 of 5 churning accounts complain about, and would take engineers off the pilot.</p>
+
+<h4>Now lane mix (70 / 20 / 10)</h4>
+<p><strong>Now lane: 100 / 0 / 0</strong> — B1a (70 Core) and B6a (70 Core).</p>
+<p>This is deliberately skewed toward Core. The 4-week pilot has one job: move compliance completion time on the existing product. Neither the 20 Adjacent bet (B4 Mobile) nor the 10 Explore bet (B2 AI Report) is a quick win that fits this team&#39;s capacity, so both wait in Later. Across the whole scored backlog the mix is 8 Core / 2 Adjacent / 2 Explore rows (≈ 67 / 17 / 17). The roadmap rebalances toward 70 / 20 / 10 once the pilot shows the core fix works.</p>
+</div>
+
+<div class="col">
+<h4>PRD snippets</h4>
+<p><strong>Title:</strong> B1a · One-Click Compliance Checklist v1 · <strong>Author:</strong> Me · <strong>Status:</strong> Draft · <strong>Target:</strong> High-Fidelity Prototype</p>
+
+<h4>The Big Picture</h4>
+<p><strong>Vision:</strong> A fleet coordinator finishes a vehicle&#39;s daily pre-trip compliance check inside RouteLogic in under 7 minutes instead of 14.6, by confirming data the product already has and touching only the exceptions.</p>
+<p><strong>Press Release</strong></p>
+<p><strong>Success Metrics</strong></p>
+<ul>
+<li><strong>Primary:</strong> Average compliance check completion time, from 14.6 min to under 7 min in the 4-week pilot (a 50% cut), moving toward the 3-min benchmark. Measured from the start and submit timestamps on each check.</li>
+<li><strong>Guardrail:</strong> Compliance completion rate stays at or above today&#39;s level at the 3 pilot accounts. Coordinator daily active usage must not decline; this is tracked as a second guardrail.</li>
+</ul>
+</div>
+
+<div class="col">
+<h4>The Details</h4>
+<p><strong>User Stories</strong></p>
+<p>1. *As a fleet coordinator starting the morning shift, I want each vehicle&#39;s pre-trip check pre-filled from data RouteLogic already has, so that I stop re-typing driver, vehicle and inspection details.*</p>
+<ul>
+<li>AC: Every checklist field with a source record in RouteLogic opens pre-filled. Each shows its source and the timestamp of that record.</li>
+<li>AC: A field with no source record opens empty and appears as an exception, never as passing.</li>
+</ul>
+<p>2. *As a fleet coordinator, I want to work only the exceptions and confirm everything else as I submit, so that I finish each check in under 7 minutes instead of 14.6.*</p>
+<ul>
+<li>AC: There is no separate confirm step. One &quot;Confirm &amp; submit&quot; button confirms every pre-filled item and writes the record, and the line above it states how many pre-filled items it confirms.</li>
+<li>AC: Exceptions are pinned above passing items. &quot;Confirm &amp; submit&quot; stays disabled, with the count of unresolved exceptions shown, until every exception is resolved, then enables immediately.</li>
+<li>AC: A check with zero exceptions completes in 2 clicks or fewer (Start check → Confirm &amp; submit).</li>
+</ul>
+<p>3. *As a fleet coordinator who finds a failed item, I want to record the failure and tell the driver from the checklist, so that I do not switch to WhatsApp to chase it.*</p>
+<ul>
+<li>AC: Marking an exception as Fail requires a note before it counts as resolved.</li>
+<li>AC: A failed item shows a &quot;Notify driver&quot; action that sends an in-app message (Should Have; simulated in the prototype).</li>
+<li>AC: A check with a recorded failure can still be submitted, and the failure appears in the compliance record.</li>
+</ul>
+<p><strong>Screens to Build</strong></p>
+<p># &middot; Screen &middot; UI elements</p>
+<p>1 &middot; <strong>Entry point: Today&#39;s pre-trip checks</strong> &middot; Shift header (date, coordinator, count due) · one row per vehicle due: vehicle ID, assigned driver, route, status chip (Not started / Done, with time taken) · &quot;Start check&quot; button per row · &quot;Staleness rule: pending legal/compliance&quot; notice</p>
+<p>2 &middot; <strong>Feature core: Pre-filled checklist</strong> &middot; Vehicle, driver and route header · elapsed timer against the 3-min benchmark (Could Have) · <strong>Exceptions</strong> panel pinned at top: reason (&quot;No data in RouteLogic&quot; / &quot;Failed at last inspection&quot;), value input where data is missing, Pass / Fail buttons, required note on Fail, &quot;Notify driver&quot; on Fail · <strong>Pre-filled items</strong> list: value, source + timestamp label, status · attestation line (&quot;Submitting confirms the 6 pre-filled items as checked&quot;) · single &quot;Confirm &amp; submit&quot; button with disabled-reason text (&quot;Resolve 2 exceptions to submit&quot;)</p>
+<p>3 &middot; <strong>Success / confirmation: Check submitted</strong> &middot; Compliance record ID · time taken vs. 14.6-min baseline and 3-min benchmark · counts: pre-filled items confirmed on submit / exceptions resolved / failures recorded · list of recorded failures and whether the driver was notified · &quot;Next vehicle&quot; and &quot;Back to today&#39;s checks&quot; buttons</p>
+</div>
+
+<div class="col">
+<h4>Functional Requirements</h4>
+<p>(from Must Have)</p>
+<p>1. <strong>Pre-fill:</strong> 100% of checklist fields that have a source record in RouteLogic (vehicle, assigned driver, route, odometer, last inspection result) are pre-filled when the checklist opens.</p>
+<p>2. <strong>Missing data is never a pass:</strong> 0 fields without a source record are shown or saved as passing. Each one becomes an exception.</p>
+<p>3. <strong>Source timestamp:</strong> Every pre-filled value stores the timestamp of its source record. That gives legal/compliance one place to apply a staleness rule later.</p>
+<p>4. <strong>Single confirm-and-submit:</strong> One &quot;Confirm &amp; submit&quot; action confirms every pre-filled item and writes the record. There is no separate confirm step, and the button never resolves an exception on the coordinator&#39;s behalf.</p>
+<p>5. <strong>Exceptions first, submit gated:</strong> Exceptions render above passing items. &quot;Confirm &amp; submit&quot; is disabled while any exception is unresolved, and enabled as soon as none are.</p>
+<p>6. <strong>Same record:</strong> Submit writes the existing compliance record type with the same fields, so it counts in the current completion rate and audit trail.</p>
+<p>7. <strong>Timing:</strong> Opening the checklist records a start timestamp, and Submit records a submit timestamp. Duration is saved per check to measure 14.6 → under 7 min.</p>
+<p>8. <strong>Clean-check speed:</strong> A check with zero exceptions completes in 2 clicks or fewer from the entry screen.</p>
+
+<h4>Smart Behaviors</h4>
+<p>Situation (If…) &middot; Outcome (Then…)</p>
+<p>Every field has a source record and passed last inspection &middot; All items appear under Pre-filled items, and &quot;Confirm &amp; submit&quot; is enabled as soon as the checklist opens</p>
+<p>A field has no source record in RouteLogic &middot; It appears under Exceptions as &quot;No data in RouteLogic&quot;. The coordinator enters a value and marks Pass or Fail</p>
+<p>An item failed at its last inspection &middot; It appears under Exceptions as &quot;Failed at last inspection&quot;, showing the prior result. Submit stays blocked until the coordinator marks it Pass or Fail</p>
+<p>The coordinator marks an exception as Fail &middot; A note is required. &quot;Notify driver&quot; appears. The item counts as resolved once the note is saved</p>
+<p>The coordinator edits a pre-filled value &middot; The item&#39;s source label changes to &quot;Edited by coordinator&quot; with the time of the edit</p>
+<p>Exceptions are still unresolved when Submit is pressed &middot; Submit stays disabled and shows &quot;Resolve N exceptions to submit&quot;</p>
+<p>A pre-filled value is old &middot; Its timestamp is shown, but no automatic stale rule applies. The threshold is pending legal/compliance sign-off</p>
+<p>The coordinator leaves before submitting &middot; No compliance record is written, and the check stays &quot;Not started&quot; (counted in the completion-rate guardrail)</p>
+
+<h4>Technical Constraints</h4>
+<p>(what not to build)</p>
+<ul>
+<li>No external APIs or network calls. All vehicle, driver and inspection data is hard-coded mock data in the file.</li>
+<li>No login or user accounts. The coordinator is a fixed mock user.</li>
+<li>State lives only in memory (the `useState` pattern: one state object, re-render on change). No localStorage, no backend, no database.</li>
+<li>No AI or ML. Pre-fill is a direct copy from mock source records only.</li>
+<li>A single self-contained HTML file with inline CSS and JS, and no libraries.</li>
+</ul>
+</div>
+
+<div class="col">
+<h4>The Logistics</h4>
+<p><strong>Features Out</strong> (Won&#39;t Have now)</p>
+<ul>
+<li>The full B6a alert pipeline: push to the driver app and sent / acknowledged / resolved tracking. It is a separate Now item. The prototype simulates only a one-line &quot;Notify driver.&quot;</li>
+<li>Check types beyond the daily pre-trip check, and customer-configurable auto-fill rules. Both belong to B1, the full rollout (Next).</li>
+<li>AI- or ML-predicted answers.</li>
+<li>Audit trail PDF export (B9), mobile-first layout (B4), and daily report auto-fill (B2).</li>
+<li>Save draft / resume (Could Have; not in v1).</li>
+</ul>
+<p><strong>Edge Cases</strong></p>
+<ul>
+<li><strong>No pre-fill possible</strong> (new vehicle, no records): every item is an exception and the checklist works as a manual form. That is no worse than today, and the case is flagged in the pilot data.</li>
+<li><strong>Every item failed last inspection:</strong> there are 0 pre-filled items to confirm. The coordinator resolves each item, then submits.</li>
+<li><strong>Fail with no note:</strong> the item stays unresolved and Submit stays disabled.</li>
+<li><strong>Double-click on Submit:</strong> the button disables on the first click, and one record is written.</li>
+<li><strong>Driver reassigned after the checklist was opened:</strong> out of scope for the prototype. In the pilot, the header driver comes from the assignment when the check was opened and is logged with the record.</li>
+<li><strong>Safety / hallucination guard:</strong> RouteLogic shows a value only if a source record exists, and every value carries its source and timestamp. Nothing is inferred, estimated or generated. Missing data is always an exception, so coordinators can never submit a pass the system made up.</li>
+</ul>
+<p><strong>Decision Log</strong></p>
+<p>1. <strong>Deterministic pre-fill only, no AI prediction.</strong> A wrong &quot;pass&quot; on a compliance check is a regulatory risk and would break the completion-rate guardrail. Copying from existing records gets most of the time saving with no hallucination risk. AI ideas wait for B2 (Later).</p>
+<p>2. <strong>Daily pre-trip checks at 3 pilot accounts only.</strong> This fits 2 eng + 1 designer in 4 weeks and gives a clean before/after on the 14.6-min metric. Other check types and configurable rules move to B1 (Next).</p>
+<p><strong>Open question (gate before pilot go-live):</strong> How old a pre-filled value can be before it must be re-checked. Owner: legal/compliance. Not defined in this PRD or the prototype.</p>
+<p><strong>Evals</strong></p>
+<p># &middot; Type &middot; Target</p>
+<p>1 &middot; Time-on-task &middot; Pilot: average compliance check completion time <strong>under 7 min</strong> (from 14.6). Prototype test: a clean check takes <strong>2 clicks or fewer and under 60 seconds</strong>; a 2-exception check takes <strong>under 3 min</strong> (the benchmark)</p>
+<p>2 &middot; Accuracy &middot; <strong>100%</strong> of pre-filled values match their source record; <strong>0%</strong> of fields without a source record are shown or saved as passing</p>
+<p>3 &middot; Safety triggers &middot; <strong>100%</strong> of missing-data and failed-last-inspection items appear as exceptions, and Submit is blocked <strong>100%</strong> of the time while any exception is unresolved or a Fail has no note. Guardrail check: completion rate ≥ baseline and coordinator DAU not down at the 3 pilot accounts</p>
+
+<h4>Wireframes / prototype</h4>
+<p><strong>Prototype:</strong> [`04-roadmap/prototype.html`](prototype.html), a single self-contained file. Open it in any browser.</p>
+<p>It demonstrates the B1a core flow: a pre-filled pre-trip check where the coordinator resolves only the pinned exceptions (missing data is never auto-passed), then confirms the pre-filled items and submits in one click against a live timer compared with the 14.6-min baseline and 3-min benchmark.</p>
+</div>
+
+</div>
+</article>
+</div>
+</section>
+
+<section class="slide" aria-label="Module 5 Experimentation Plan">
+<div class="wrap">
+<article class="block" style="--col:#3b82f6">
+<header class="block-head"><div class="m-num">4 &middot; Module 5</div><div class="m-name">Experimentation Plan</div></header>
+<div class="cols">
+
+<div class="col">
+<h4>Get your documents ready</h4>
+<ul>
+<li><strong>From M3, your hypothesis sentence:</strong> Based on coordinators losing 31 minutes a day to manual workarounds (up 3.4x in two years) and compliance logging taking 14.6 minutes against a 3-minute benchmark, I believe that making compliance logging faster for fleet coordinators will keep more of them in RouteLogic through shift handoff and reduce complexity-driven churn risk, as measured by a 50% reduction in average compliance check completion time. I will protect compliance completion rate and coordinator daily active usage, and will make a go/no-go decision after a 4-week pilot.</li>
+<li><strong>From M3, your primary success metric &amp; guardrail metric:</strong> Primary success metric  - Average compliance check completion time, down from 14.6 min toward the 3-min benchmark.</li>
+</ul>
+<p>Guardrail metric - Compliance completion rate must not fall below today&#39;s level, and coordinator daily active usage must not decline.</p>
+<ul>
+<li><strong>From M4, the feature you scoped in your PRD this is what you&#39;re testing:</strong> One-Click Compliance Checklist (B1a): pre-filled fields, exceptions shown first, and a single &quot;Confirm &amp; submit&quot; that writes the same compliance record as today. It targets the 14.6-min compliance step, aiming for under 7 min.</li>
+</ul>
+
+<h4>Define your experiment parameters</h4>
+<ul>
+<li><strong>Feature under test pull from your M4 PRD:</strong> One-Click Compliance Checklist (B1a): pre-filled fields, exceptions shown first, and a single &quot;Confirm &amp; submit&quot; that writes the same compliance record as today. It targets the 14.6-min compliance step, aiming for under 7 min.</li>
+<li><strong>Persona pull your M2 persona:</strong> Role: Fleet coordinator (dispatcher) at a regional delivery fleet, responsible for real-time fleet coordination.</li>
+<li><strong>Expected outcome the behaviour change you expect, from your M3 hypothesis:</strong> I expect coordinators to complete compliance checks inside RouteLogic in far less time, so more of them reach shift handoff and the daily report instead of dropping off. This should reduce the 31 minutes a day lost to manual workarounds and improve coordinator NPS.</li>
+<li><strong>Primary success metric the one number that defines success, from M3:</strong> Average compliance check completion time</li>
+<li><strong>Baseline rate today&#39;s rate of your primary metric, from your M3 data:</strong> 14.6 min</li>
+<li><strong>Guardrail metric &amp; boundary what must not break, and how far it can move before you investigate:</strong> Compliance completion rate</li>
+</ul>
+<p>The completion rate of co-ordinators must not fall more than 5 percentage points below 77% (a floor of 72%)</p>
+<ul>
+<li><strong>Minimum Detectable Effect (MDE) the smallest improvement worth shipping, your floor:</strong> 25%</li>
+<li><strong>Sample size per arm use the calculator in the builder, baseline + MDE:</strong> 1,023</li>
+<li><strong>Traffic split &amp; test duration 50/50 standard · cover ≥ 2 weekly cycles:</strong> 50/50 and 4 Weeks</li>
+<li><strong>Significance threshold p &lt; 0.05 is standard, explain any deviation:</strong> p &lt; 0.05</li>
+</ul>
+</div>
+
+<div class="col">
+<h4>Define your control and variant</h4>
+<ul>
+<li><strong>Control (A) the current experience, reference your M2 moment of misery and M3 funnel/workflow data:</strong> Today&#39;s compliance step. Coordinators finish assigning routes, then log compliance checks by re-typing data RouteLogic already holds. This takes 14.6 min against a 3-min benchmark, scores 2.2 CSAT among coordinators. Completion rate is 77%. This is the refined moment of misery from M2 and the M3 workflow data.</li>
+<li><strong>Variant (B) your single change, copy the relevant screens &amp; functional requirements from your M4 PRD:</strong> Screen 1: Entry point: Today&#39;s pre-trip checks - Shift header (date, coordinator, count due) · one row per vehicle due: vehicle ID, assigned driver, route, status chip (Not started / Done, with time taken) · &quot;Start check&quot; button per row · &quot;Staleness rule: pending legal/compliance&quot; notice</li>
+</ul>
+<p>Screen 2: Feature core: Pre-filled checklist - Vehicle, driver and route header · elapsed timer against the 3-min benchmark (Could Have) · Exceptions panel pinned at top: reason (&quot;No data in RouteLogic&quot; / &quot;Failed at last inspection&quot;), value input where data is missing, Pass / Fail buttons, required note on Fail, &quot;Notify driver&quot; on Fail · Pre-filled items list: value, source + timestamp label, status · attestation line (&quot;Submitting confirms the 6 pre-filled items as checked&quot;) · single &quot;Confirm &amp; submit&quot; button with disabled-reason text (&quot;Resolve 2 exceptions to submit&quot;)</p>
+<p>Screen 3: Success / confirmation: Check submitted - Compliance record ID · time taken vs. 14.6-min baseline and 3-min benchmark · counts: pre-filled items confirmed on submit / exceptions resolved / failures recorded · list of recorded failures and whether the driver was notified · &quot;Next vehicle&quot; and &quot;Back to today&#39;s checks&quot; buttons</p>
+<p>Functional Requirements (from Must Have)</p>
+<p>1. Pre-fill: 100% of checklist fields that have a source record in RouteLogic (vehicle, assigned driver, route, odometer, last inspection result) are pre-filled when the checklist opens.</p>
+<p>2. Missing data is never a pass: 0 fields without a source record are shown or saved as passing. Each one becomes an exception.</p>
+<p>3. Source timestamp: Every pre-filled value stores the timestamp of its source record. That gives legal/compliance one place to apply a staleness rule later.</p>
+<p>4. Single confirm-and-submit: One &quot;Confirm &amp; submit&quot; action confirms every pre-filled item and writes the record. There is no separate confirm step, and the button never resolves an exception on the coordinator&#39;s behalf.</p>
+<p>5. Exceptions first, submit gated: Exceptions render above passing items. &quot;Confirm &amp; submit&quot; is disabled while any exception is unresolved, and enabled as soon as none are.</p>
+<p>6. Same record: Submit writes the existing compliance record type with the same fields, so it counts in the current completion rate and audit trail.</p>
+<p>7. Timing: Opening the checklist records a start timestamp, and Submit records a submit timestamp. Duration is saved per check to measure 14.6 → under 7 min.</p>
+<p>8. Clean-check speed: A check with zero exceptions completes in 2 clicks or fewer from the entry screen.</p>
+<ul>
+<li><strong>Isolation check, what has NOT changed? list everything identical between arms (app version, recommendation engine, notifications, onboarding). If something changed inadvertently, your test is compromised.:</strong> 1. App version and release timing</li>
+</ul>
+<p>2. Route assignment and optimizer</p>
+<p>3. Shift handoff and daily report flows</p>
+<p>4. All notifications and alerts, including B6/B6a</p>
+<p>5. Onboarding and in-app help</p>
+<p>6. Compliance fields required, validation rules, and the record type the check writes</p>
+<p>7. Start and submit timestamp logging</p>
+<p>8. Pilot accounts, coordinator eligibility, and test period (randomized at the coordinator level, 50/50)</p>
+</div>
+
+<div class="col">
+<h4>Formalize your hypothesis &amp; shipping criteria</h4>
+<ul>
+<li><strong>Your hypothesis (filled in):</strong> I believe that the One-Click Compliance Checklist for fleet coordinators (dispatchers) at regional delivery fleets will result in coordinators completing compliance checks faster inside RouteLogic, so more of them reach shift handoff instead of falling back on manual workarounds, as measured by a 25% change in average compliance check completion time (baseline 14.6 min) within 4 weeks. We will protect compliance completion rate (floor of 72%) throughout the test.</li>
+<li><strong>Your shipping criteria (filled in):</strong> We will SHIP if Average compliance check completion time improves by ≥ 25% at p &lt; 0.05 and Compliance completion rate does not fall below 72% after 4 Weeks. We will ITERATE if direction is positive but lift is below MDE. We will KILL if the primary metric shows no improvement or moves negatively. The read date is fixed at the end of 4 Weeks, no results reviewed before then.</li>
+<li><strong>Hardest parameter to define, and did it change your hypothesis? quick debrief:</strong> The hardest parameter was sample size. The builder&#39;s calculator assumes a baseline expressed as a rate, but my primary metric, average compliance check completion time, is a continuous value in minutes. As a workaround, I calculated sample size using compliance completion rate (77%) as the basis, which gave 1,023 per arm. This did not change my hypothesis, but I&#39;m sceptical it&#39;s accurate. The correct calculation for an average needs the standard deviation of completion times, which I don&#39;t have yet. Before launch, I would pull historical check durations to estimate it and recalculate the sample size.</li>
+</ul>
+</div>
+
+</div>
+</article>
+</div>
+</section>
+
+<section class="slide" aria-label="Module 6 GTM Launch Plan and Success Dashboard">
+<div class="wrap">
+<article class="block" style="--col:#818cf8">
+<header class="block-head"><div class="m-num">5 &middot; Module 6</div><div class="m-name">GTM Launch Plan &amp; Success Dashboard</div></header>
+<div class="cols">
+
+<div class="col">
+<h4>GTM Launch Plan, RouteLogic (B2B)</h4>
+<p>Field &middot; Value</p>
+<p>Feature &middot; One-Click Compliance Checklist</p>
+<p>Goal &middot; Conversion</p>
+<p>Launch tier &middot; L, Multi-channel</p>
+
+<h4>Goal &amp; Audience</h4>
+<ul>
+<li><strong>Goal:</strong> Conversion, The feature targets churn. Our largest account is trialing a competitor and 4 of 5 accounts cite complexity as a churn reason, so we need proof of a faster compliance step while their decisions are open.</li>
+<li><strong>Target audience:</strong> Accounts citing complexity as a churn reason, starting with our largest account (trialing a competitor) and then the wider customer base. Buyers are ops and regional managers. Coordinators are the users who generate the proof.</li>
+</ul>
+
+<h4>Launch Tier</h4>
+<ul>
+<li><strong>L, Multi-channel</strong>, This launch targets retention. Our largest account is trialing a leaner competitor, and 4 of 5 accounts cite complexity as a churn reason, so the cost of silence is high. Account decision makers need proof the complaint is being fixed, coordinators need to know what changes in their daily compliance work, and Sales and CS need a brief to carry the message. It is also the first step in a wider churn-reduction roadmap. Reach is limited to existing customers, so press and events (XL) are not justified.</li>
+</ul>
+</div>
+
+<div class="col">
+<h4>Channels</h4>
+<p>1. <strong>Owned: In-app announcement and short walkthrough shown when coordinators open the compliance step. It reaches every coordinator at all accounts where they already work and explains what changed: pre-filled fields, exceptions first, and one &quot;Confirm &amp; submit.&quot;</strong></p>
+<p>2. <strong>Owned: Launch email to ops and regional managers across the customer base. It states what changed, the pilot result (compliance time from 14.6 min toward under 7, completion rate held), and that the compliance record is unchanged. It starts with accounts citing complexity as a churn reason.</strong></p>
+<p>3. <strong>Owned: Direct briefings for our largest account and any accounts already evaluating competitors, led by Sales and CS. These are the buyers deciding whether to stay, so they get a conversation, not just an email. Account-owner-led.</strong></p>
+
+<h4>Enablement &amp; Assets</h4>
+<p>Product description with key features, Documentation/User guide Update, Launch email, in-app walkthrough, demo video, Sales/CS one-pager with pilot results, Support FAQ and pre-launch briefing, legal/compliance review of messaging.</p>
+</div>
+
+<div class="col">
+<h4>Ownership, Budget &amp; Timeline</h4>
+<ul>
+<li><strong>Ownership &amp; budget:</strong> PM: owns the GTM plan, the experiment readout and post-launch metrics</li>
+</ul>
+<p>Sales lead: owns the largest-account briefing and the Sales/CS one-pager</p>
+<p>CS lead: owns outreach to accounts citing complexity as a churn reason</p>
+<p>Product Marketing: owns the product description, launch email and in-app announcement copy</p>
+<p>Design: owns the demo video and in-app walkthrough</p>
+<p>Eng: owns the in-app build and start/submit timestamp logging in both arms</p>
+<p>Support lead: owns the FAQ and is briefed before launch</p>
+<p>Docs/Technical Writing: owns the user guide update</p>
+<p>Legal/compliance: reviews all messaging so nothing promises a staleness rule that is still pending</p>
+<p>Budget: no paid media, so no extra spend expected</p>
+<p>Asset gaps: demo video, user guide update and experiment results summary don&#39;t exist yet, and the results summary can only be built after the 4-week test ends</p>
+<ul>
+<li><strong>Timeline:</strong> Phase 1, Pilot (weeks 1-4):</li>
+</ul>
+<p>-A/B test runs</p>
+<p>-Build product description, user guide update, demo video, walkthrough, FAQ and one-pager</p>
+<p>-Brief Support and run legal/compliance review of draft messaging</p>
+<p>-Sales and CS hold early conversations with the largest account, saying results are coming</p>
+<p>Phase 2, Launch moment (weeks 5-6):</p>
+<p>-Review results against the go/no-go thresholds</p>
+<p>-If go: publish the results summary, send the launch email, switch on the in-app announcement</p>
+<p>-Run direct briefings for the largest account and any accounts evaluating competitors</p>
+<p>Phase 3, Post-launch (week 7 onward):</p>
+<p>-Extend to the wider customer base</p>
+<p>-Track completion time, completion rate and coordinator NPS</p>
+<p>-Review account sentiment with CS, then decide on iteration and the next churn-roadmap step</p>
+</div>
+
+<div class="col">
+<h4>Success Metrics</h4>
+<ul>
+<li><strong>Metrics:</strong> Account retention: renewal or retention of accounts citing complexity as a churn reason, starting with the largest account&#39;s trial decision</li>
+</ul>
+<p>Compliance check completion time: average falls from 14.6 min toward under 7 min</p>
+<p>Coordinator NPS: rises from -12 (it was +18 two years ago)</p>
+<ul>
+<li><strong>Bad signal to watch for:</strong> Time improves but retention doesn&#39;t: completion time drops, yet at-risk accounts still leave or the largest account chooses the competitor. This means the compliance step wasn&#39;t the real driver of the churn. Completion rate falls below 77%: faster checks are being skipped or left incomplete, which is a regulatory risk.</li>
+<li><strong>Likely post-launch decision:</strong> Iterate. If completion time falls toward under 7 min with completion rate held, extend the checklist to the wider customer base and move to the next step in the churn roadmap (double-down). Trigger: the experiment meets the scale threshold in the decision window. If time improves but completion falls, pivot the design before wider rollout. If neither metric moves, deprioritize.</li>
+</ul>
+</div>
+
+</div>
+</article>
+</div>
+</section>
+
+<section class="slide" aria-label="Individual Insights">
+<div class="wrap">
+<div class="head">
+<div class="eyebrow">Module 6</div>
+<h2>Individual Insights</h2>
+<p class="lede">Where the work was hardest, the moment my thinking changed, and what I learned.</p>
+</div>
+<article class="block" style="--col:#a78bfa">
+<div class="cols">
+
+<div class="col insight" style="--col:#22d3ee">
+<h4>Friction points</h4>
+<p>Choosing the moment of misery was the hardest part, because it kept changing as the data evolved. Writing the problem hook in the first module was also difficult, since I only had a short description to work from. Later, I had to look at several data dimensions together and relate them to the user notes before deciding which success metric to focus on, and I went back and forth on this many times. I worked through it by returning to the evidence each time and refining my choice instead of defending my first pick.</p>
+</div>
+
+<div class="col insight" style="--col:#a78bfa">
+<h4>Aha moment</h4>
+<p>I saw that the moment of misery can change as more information comes in. The user research notes and bug reports pointed to one set of issues, but the data showed a different dimension of the problem. Designing the A/B experiment was also new to me, and it showed me why a guardrail metric matters, since it is easy to overlook.</p>
+</div>
+
+<div class="col insight" style="--col:#fbbf24">
+<h4>Key learnings</h4>
+<p>It&#39;s okay for the moment of misery to evolve as we learn more. I also learned how important a GTM plan is, and that every asset needs a named owner. I used to focus on the assets first and assign owners near the end. Naming owners from the start makes deliverables more predictable.</p>
+</div>
+
+</div>
+</article>
+</div>
+</section>
+
+<section class="slide center" aria-label="Closing">
+<div class="wrap center">
+<p class="foot">Manaswini Muppalla &middot; Product Management Foundations &middot; Final Project</p>
+</div>
+</section>
+
+</main>
+</div>
+
+<nav class="nav" aria-label="Slide navigation">
+<button type="button" id="prev" aria-label="Previous slide">&#8249;</button>
+<div class="dots" id="dots"></div>
+<span class="count" id="count" aria-live="polite"></span>
+<button type="button" id="next" aria-label="Next slide">&#8250;</button>
+</nav>
+
+<script>
+(function(){
+  var track=document.getElementById('track');
+  var slides=Array.prototype.slice.call(track.children);
+  var dots=document.getElementById('dots');
+  var count=document.getElementById('count');
+  var prev=document.getElementById('prev');
+  var next=document.getElementById('next');
+  var idx=0;
+  slides.forEach(function(s,k){
+    var d=document.createElement('button');
+    d.type='button';
+    d.className='dot';
+    d.setAttribute('aria-label','Go to slide '+(k+1));
+    d.addEventListener('click',function(){go(k);});
+    dots.appendChild(d);
+  });
+  function go(k){
+    idx=Math.max(0,Math.min(slides.length-1,k));
+    track.style.transform='translateX(-'+(idx*100)+'vw)';
+    Array.prototype.forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===idx);});
+    count.textContent=(idx+1)+' / '+slides.length;
+    prev.disabled=idx===0;
+    next.disabled=idx===slides.length-1;
+  }
+  prev.addEventListener('click',function(){go(idx-1);});
+  next.addEventListener('click',function(){go(idx+1);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(idx+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1);}
+    else if(e.key==='Home'){e.preventDefault();go(0);}
+    else if(e.key==='End'){e.preventDefault();go(slides.length-1);}
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>
